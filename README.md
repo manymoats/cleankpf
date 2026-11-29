@@ -1,5 +1,7 @@
 # manymoats
 
+Snapshot: 2026-11-29.
+
 This repository is the public record of an AI-orchestrated engineering harness with a deterministic external verification pipeline: one person directs AI models that write the code, and each result below names a check that runs outside the models, or says that it rests on the author's word. The technical thesis under test is that keeping working data resident in binary form, instead of converting it to text and back (serialization), removes that conversion cost, and the research argument carries the idea through four models: memory, communication, energy and facility water. One piece has a public test, a browser benchmark that measures processing time on your own device; binary typed arrays are established tools, the energy and water figures are scenario models, and the research notes that argue the larger case are being withdrawn for correction.
 
 ## Quick machine verification
@@ -112,7 +114,7 @@ The September run record: see the recount commands in its section below.
 
 ## Entered: contest entries
 
-Status as the contest pages read on 2026-11-23. Participant counts are the pages' own.
+Four rows as the contest pages read on 2026-11-23. The Doorstep row as its project page read on 2026-11-29. Participant counts are the pages' own.
 
 | Entry | Contest | Status on the contest page |
 |---|---|---|
@@ -120,6 +122,7 @@ Status as the contest pages read on 2026-11-23. Participant counts are the pages
 | [PatchCrowd](https://devpost.com/software/patchcrowd) · [code](https://github.com/dogfoodarchitect/patchcrowd) | [Codex x TwitchCon Hackathon](https://twitchcon-codex.devpost.com/) (2,216 participants) | "This hackathon has ended" and "View the winners". PatchCrowd is not among the five [winners](https://twitchcon-codex.devpost.com/project-gallery). |
 | [Invoice Evidence Review](https://devpost.com/software/invoice-evidence-review) | [UGREEN Hackathon on AI NAS](https://ugreenhackathon.devpost.com/) (2,794 participants) | Round 1 entry. "This hackathon has ended" and "Winners announced soon". The page says UGREEN will invite up to 30 finalists to the second round by email on 2026-11-21. The entry states that it has not been tested on a NAS. |
 | [Self-Scores Fail](https://www.kaggle.com/competitions/gemma-4-developer-agent-paper/writeups/new-writeup-1794237163374): a paper on how Gemma 4 grades its own code. By the write-up's own count, the model gave itself full marks on 370 of 371 answers, including all 84 answers that failed their checks. | Google - The Gemma 4 Developer Agent Paper Track, on Kaggle | The write-up is public at that link. A signed-out reading of the competition page on 2026-11-23 named no winners. |
+| [Doorstep](https://devpost.com/software/doorstep-eaunsx) | #BuildHybridAI 2026 contest | Submitted to #BuildHybridAI 2026 contest. Read 2026-11-29T01:07:48Z. |
 
 No contest win so far. Entries that no contest page can show are listed under House below.
 
@@ -169,6 +172,7 @@ Expected: `656`, `652`, `"suite":"16/16"`, `"suite":"62/62"`, then `656 of 656 r
 | Resident State, a local runtime: built, not yet released. The idea it rests on, keeping working data in binary form instead of converting it to text, has a browser test anyone can run: [Battlegrounds](https://manymoats.com/battlegrounds) (Try, above). That page tests the idea, not the runtime. | No public build or recording. |
 | Verified programs (below). | No public page shows the acceptances. |
 | How the work is done (below). | The repository that would show it is private. |
+| 360,000 of 360,000 messages accepted in the 24 hours from 2026-11-28T00:00Z. 359,998 messages carry an enqueue time inside that day, which is 2 messages under the bar. C1, 10 devices, pass. C3, 360,000 messages required inside the day, 359,998 messages found, fail. C4, median ack 181.3 ms and 99th percentile ack 262.5 ms, pass. C5, 0 missing messages and 0 extra messages, pass. C6, no unplanned restart, not applied. C7, 360,001 records and 0 verify failures, pass. C8, 1,439 of 1,440 minutes, pass. Snapshot commit `59becfc8cd861effe4e41358713d787c2ad23423`, committed 2026-11-29T01:21:44Z. Fingerprint: that commit, and `277d6d6a131dcbab8ffebddd90f7ddfdcbf0cba674224b2e36788066580472c6`, the SHA-256 of the list of files tracked at that commit. | The message log is not on a public page. Anyone later given the private repository can check that snapshot commit and the SHA-256 of its tracked file list. |
 
 **Verified programs.** Manymoats llc has been reviewed and accepted into:
 
@@ -233,6 +237,13 @@ The previous version of this page gave 139,610 commits, 150,919 files and 6,353,
 ## Changes
 
 ### In this version
+
+- Snapshot date on this page: 2026-11-29.
+- Entered row for Doorstep: the name links to the project page, the contest is named in words as #BuildHybridAI 2026 contest, and the status is the project page's own words, Submitted to #BuildHybridAI 2026 contest, read 2026-11-29T01:07:48Z.
+- House row for 360,000 of 360,000 messages accepted in the 24 hours from 2026-11-28T00:00Z, with the seven pre-registered bars, 2 messages under the bar inside that day, 1,439 of 1,440 minutes, and one snapshot commit with the SHA-256 of its tracked file list.
+
+### In the version of 2026-11-26
+
 
 - The page is reordered for a reader with no context: a three-sentence summary, a quick machine verification, then sections from the strongest check to the weakest. No figure is changed.
 - New files: `audit-manifest.json` (every result as JSON, each with its mark), `verify-public-record.mjs` (the checker) and `llms.txt` (an index for language-model crawlers).

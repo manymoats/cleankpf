@@ -26,7 +26,7 @@ Start with the manifest and its checker: `node verify-public-record.mjs` (Node.j
 
 ## Entered
 
-- [README, Entered section](https://github.com/manymoats/cleankpf#entered-contest-entries): four contest entries and their status as the contest pages read on 2026-11-23; no contest win so far
+- [README, Entered section](https://github.com/manymoats/cleankpf#entered-contest-entries): five contest entries: four rows as the contest pages read on 2026-11-23 (the Invoice Evidence Review row also quotes an invite date of 2026-11-21), and the Doorstep row as its project page read on 2026-11-29; no contest win so far
 
 ## Recount
 
@@ -35,4 +35,4 @@ Start with the manifest and its checker: `node verify-public-record.mjs` (Node.j
 
 ## House
 
-- [README, House and Scale sections](https://github.com/manymoats/cleankpf#house-rests-on-the-authors-word): rests on the author's word alone; program credits, counts at private commit 2766acb5b7d8, and Resident State, a local runtime built and not yet released
+- [README, House and Scale sections](https://github.com/manymoats/cleankpf#house-rests-on-the-authors-word): rests on the author's word alone; program credits, counts at private commit 2766acb5b7d8, a 24-hour count of 360,000 of 360,000 messages from 2026-11-28T00:00Z with 359,998 inside that day, and Resident State, a local runtime built and not yet released
