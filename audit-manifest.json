@@ -108,7 +108,7 @@
     "in_final_overall_top_100": false,
     "top_10_place": false,
     "kernel_track_prize_money": false,
-    "ranks_as_read_on": ["2026-11-21", "2026-11-23"],
+    "ranks_as_read_on": ["2026-11-21", "2026-11-23", "2026-12-09"],
     "field_definitions": {
       "rank": "position of team dogfoodarchitect on the organizer's per-problem board, with the SGLang reference row left out",
       "total_teams": "teams on the board, with the SGLang reference row left out",
@@ -141,6 +141,14 @@
       "approved_on": "2026-11-06",
       "credits_usd": 1100,
       "credit_type": "AWS credits, across two credits",
+      "mark": "House"
+    },
+    {
+      "program": "NVIDIA Inception",
+      "status": "member",
+      "approved_on": "by 2026-11-30, when the member portal was read",
+      "credits_usd": 0,
+      "credit_type": "none; the membership gives discounts and training codes",
       "mark": "House"
     }
   ],
