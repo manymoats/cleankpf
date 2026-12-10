@@ -1,6 +1,6 @@
 # manymoats
 
-Snapshot: 2026-12-09.
+Snapshot: 2026-12-10.
 
 This repository is the public record of an AI-orchestrated engineering harness with a deterministic external verification pipeline: one person directs AI models that write the code, and each result below names a check that runs outside the models, or says that it rests on the author's word. The technical thesis under test is that keeping working data resident in binary form, instead of converting it to text and back (serialization), removes that conversion cost, and the research argument carries the idea through four models: memory, communication, energy and facility water. One piece has a public test, a browser benchmark that measures processing time on your own device; binary typed arrays are established tools, the energy and water figures are scenario models, and the research notes that argue the larger case are being withdrawn for correction.
 
@@ -14,13 +14,15 @@ git clone https://github.com/manymoats/cleankpf && cd cleankpf
 node verify-public-record.mjs
 ```
 
-Expected last line: `RESULT: PASS (54 of 54 checks)`. On 2026-12-09 it printed that line, run on the files of this version; the checker does not read this page. Each FAIL line names the check, the expected value and the value found. House results have no machine check, and the script does not run the interactive tests.
+Expected last line: `RESULT: PASS (54 of 54 checks)`. On 2026-12-10 it printed that line, run on the files of this version; the checker does not read this page. Each FAIL line names the check, the expected value and the value found. House results have no machine check, and the script does not run the interactive tests.
 
 ## In brief
 
 One person, who by his own account directs AI models that write the code, has an entry in the top 4.4% to 17% of about 900 to 1,700 teams on each of the five per-problem boards of a GPU-code speed contest; the organizers' final overall top 100 list does not include it.
 
 In the Open Kernel Challenge, a public contest to make the GPU code behind Meta's Muse Spark Open model run faster on NVIDIA H200 chips, the organizers' boards rank the author's entry 61st of 1,379 teams on gated attention decode (top 4.4%) and inside the top 17% on all five problems, faster than the median team each time. No top-10 place.
+
+Thirteen contest entries were submitted from 2026-10-23 to 2026-12-01, from GPU kernels and puzzle solvers to agents, a payment gate and a research paper; the table under Entered lists every one with its result. None has won. Nine have published results (winners, finalists or final standings) with no prize for the author's entry, one has scored it with no ranking found, and three had shown no result when last read. By his own account the author had never written code before 2026-06-18; by the same account, on 2026-11-21 the private repository held 141,205 commits, 98.9% of them made automatically, and 6,374,166 lines in code-type files. Those numbers count volume, not quality: about 56% of the lines are in files saved with run records (Scale, below).
 
 Not yet: no contest win and no revenue. The main code is private. The research notes on manymoats.com are being withdrawn for correction; nothing on this page rests on them.
 
@@ -114,15 +116,38 @@ The September run record: see the recount commands in its section below.
 
 ## Entered: contest entries
 
-Four rows as their pages read on 2026-12-09. The Gemma 4 row as its competition page read on 2026-11-23. Participant counts are the pages' own.
+Every contest entry, by the date of its last submission (UTC). The last column says where this page checks it.
+
+| Submitted | Contest | Entry | Result so far | Checked under |
+|---|---|---|---|---|
+| 2026-10-23 | Build, Ship, Shape: Amazon Developer Hackathon | Alexa+ Agent Governance Console & MCP Server | Winners shown; the entry is not among them | Entered, below |
+| 2026-10-28 | Meta Global AI Developer Hackathon | a physics agent | Winners named; the entry is not among them | House |
+| 2026-10-31 | ARC Prize 2026 ARC-AGI-2, on Kaggle | an offline solver | Final standings: 3,511th of 3,543 teams, score zero | Entered, below |
+| 2026-11-01 | Codex x TwitchCon Hackathon | PatchCrowd | Five winners shown; the entry is not among them | Entered, below |
+| 2026-11-02 | ARC Prize 2026 ARC-AGI-3, on Kaggle | an offline agent | Final standings: 4,207th of 4,923 teams, score `0.04` | Entered, below |
+| 2026-11-04 | Open Kernel Challenge, kernel track | kernels for five problems, 151 attempts on the organizer's boards | 61st to 220th on the five boards; not in the organizers' final overall top 100 list | Outside |
+| 2026-11-06 | UGREEN Hackathon on AI NAS | Invoice Evidence Review | Not among the 30 finalists named for the second round | Entered, below |
+| 2026-11-11 | Google - The Gemma 4 Developer Agent Paper Track, on Kaggle | Self-Scores Fail | Three prize papers named; this one is not among them | Entered, below |
+| 2026-11-12 | PayPal AI Hackathon | PayPal AP Policy Gate | Winners not yet announced | Entered, below |
+| 2026-11-12 | FlagOS Open Computing Global Challenge, track one | operator kernels for seven chip platforms | Four of five passed on all seven platforms, the fifth on six; no ranking found | House |
+| 2026-11-16 | Google - The Gemma 4 Developer Agent Competition, on Kaggle | five agent submissions | Final standings: 3,837th of 7,142 teams, at the median score, from a comparison submission (below) | Entered, below |
+| 2026-11-29 | #BuildHybridAI 2026 contest | Doorstep | Winners not yet announced | Entered, below |
+| 2026-12-01 | Muse Ember Hackathon | Fleet Proof | Winners dated 2026-12-07; none shown yet | Entered, below |
+
+The rows below as their pages read on 2026-12-10. Participant counts are the pages' own. Each of the three Kaggle leaderboards below states: "This competition has completed. This leaderboard reflects the final standings."
 
 | Entry | Contest | Status on the contest page |
 |---|---|---|
 | [Alexa+ Agent Governance Console & MCP Server](https://devpost.com/software/alexa-autonomous-agent-governance-console-mcp-2025-11-25): an agent governance console and MCP server; the entry describes refusing attempts to tamper with the tests that judge the agent. [Walkthrough video, 171 s](https://www.youtube.com/watch?v=Fp5rXegEDLg). | [Build, Ship, Shape: Amazon Developer Hackathon](https://amazonappdev2026.devpost.com/) (35,408 participants) | "This hackathon has ended" and "View the winners". The entry is not among the winners shown in the contest's project gallery, and its own page lists no prize. The code repository the entry links to is private, so the code cannot be checked here. |
+| An offline solver for ARC-AGI-2 puzzles, team `dogfoodarchitect`; its rules were written by studying public tasks (House, below) | ARC Prize 2026 ARC-AGI-2, on Kaggle | Final standings: 3,511th of 3,543 teams, with a score of `0.00`. |
 | [PatchCrowd](https://devpost.com/software/patchcrowd) · [code](https://github.com/dogfoodarchitect/patchcrowd) | [Codex x TwitchCon Hackathon](https://twitchcon-codex.devpost.com/) (2,213 participants) | "This hackathon has ended" and "View the winners". PatchCrowd is not among the five [winners](https://twitchcon-codex.devpost.com/project-gallery). |
-| [Invoice Evidence Review](https://devpost.com/software/invoice-evidence-review) | [UGREEN Hackathon on AI NAS](https://ugreenhackathon.devpost.com/) (2,824 participants) | Round 1 entry. The contest page now shows its second round, open to up to 30 finalists, with its deadline on 2026-12-15, Pacific time. The entry states that it has not been tested on a NAS. |
-| [Self-Scores Fail](https://www.kaggle.com/competitions/gemma-4-developer-agent-paper/writeups/new-writeup-1794237163374): a paper on how Gemma 4 grades its own code. By the write-up's own count, the model gave itself full marks on 370 of 371 answers, including all 84 answers that failed their checks. | Google - The Gemma 4 Developer Agent Paper Track, on Kaggle | The write-up is public at that link. A signed-out reading of the competition page on 2026-11-23 named no winners. |
-| [Doorstep](https://devpost.com/software/doorstep-eaunsx) | #BuildHybridAI 2026 contest | Submitted to #BuildHybridAI 2026 contest. Read 2026-12-09T23:13:44Z. |
+| An offline agent written in plain Python, team `dogfoodarchitect` | ARC Prize 2026 ARC-AGI-3, on Kaggle | Final standings: 4,207th of 4,923 teams, with a score of `0.04` (`0.01` on the public leaderboard). |
+| [Invoice Evidence Review](https://devpost.com/software/invoice-evidence-review) | [UGREEN Hackathon on AI NAS](https://ugreenhackathon.devpost.com/) (2,825 participants) | Round 1 entry. UGREEN named the 30 finalists for its second round on 2026-11-27; this entry is not among them, and its page shows no finalist label. The entry states that it has not been tested on a NAS. |
+| [Self-Scores Fail](https://www.kaggle.com/competitions/gemma-4-developer-agent-paper/writeups/new-writeup-1794237163374): a paper on how Gemma 4 grades its own code. By the write-up's own count, the model gave itself full marks on 370 of 371 answers, including all 84 answers that failed their checks. | Google - The Gemma 4 Developer Agent Paper Track, on Kaggle | The write-up is public at that link. The competition's Winners page names three prize papers; this one is not among them. |
+| [PayPal AP Policy Gate](https://github.com/dogfoodarchitect/paypal-ap-policy-gate) · [film](https://youtu.be/Bi3iuEZiw1E): a gate between an AI payment agent and PayPal. By the entry's own count, 46 of 60 invoices on PayPal's test sandbox carried an attack; the agent ignored 11 attacks and proposed the honest payment, and the gate stopped all but one of the other 35 proposals (32 refused, 2 held for a person). The one it let through, $510.00 to the registered supplier for a different open invoice, the entry publishes. | PayPal AI Hackathon, on Devpost (35,798 participants) | "This hackathon has ended" and "Winners announced soon", with 2026-12-21 on its schedule. |
+| Five agent submissions from 2026-11-12 to 2026-11-16, team `dogfoodarchitect`: three with the author's own agent instructions and settings, one with the organizer's sample agent under time limits the author set, and one with another entrant's public agent settings, unchanged, for comparison | Google - The Gemma 4 Developer Agent Competition, on Kaggle | Final standings: 3,837th of 7,142 teams, with a score of `0.13`, the median score; 2,942 teams scored higher, and first place has `0.34`. The team's standing comes from the comparison submission; the author's own best also scored `0.13`, the same as the organizer's sample. On the public leaderboard, scored on the rest of the test data, the team stood 3,220th with `0.17`. |
+| [Doorstep](https://devpost.com/software/doorstep-eaunsx) | #BuildHybridAI 2026 contest (6,661 participants) | Submitted to #BuildHybridAI 2026 contest. The contest page: "This hackathon has ended" and "Winners announced soon", with 2026-12-21 on its schedule. |
+| Fleet Proof: when a test fails, it asks the Muse Ember model for a reproduction and proposes candidate patches, each checked on a copy. | Muse Ember Hackathon, hosted by Meta on Cerebral Valley (limited to 1,000 selected applicants) | Listed in the contest's public project gallery. The event page dates the winner announcement to 2026-12-07; neither page showed winners on 2026-12-10. |
 
 No contest win so far. Entries that no contest page can show are listed under House below.
 
@@ -166,9 +191,9 @@ Expected: `656`, `652`, `"suite":"16/16"`, `"suite":"62/62"`, then `656 of 656 r
 | Claim | Why it cannot be checked yet |
 |---|---|
 | The author had never written code before 2026-06-18. | Nothing public proves it. His GitHub account `brennandec` was created on 2021-05-02 and has no public repository created before 2026-07-03. |
-| Meta Global AI Developer Hackathon entry: a physics agent whose code changes are accepted only by checks held outside the model. The earlier public record of this page dates a 2026-10-28 submission; release `v1.1.0` is dated 2026-11-03. | The code is public ([repository](https://github.com/brennandec/meta-ai-hackathon-2026); its two tags, `v1.0.0` and `v1.1.0`, point at one commit). It has no README or licence file, its launcher states that it is not standalone, and it serves interface files that are not in the repository. It does not run from a fresh copy yet. |
-| ARC Prize on Kaggle: the solver's rules were written by studying public ARC-AGI-2 tasks. By the author's own check its two attempts matched 237 of 259 outputs (91.5%) on the competition's public test file; on the hidden tasks behind the public leaderboard it scored zero, so the 91.5% does not show it solves new tasks. | The notebook is not public. |
-| Muse Ember Hackathon entry, Fleet Proof: when a test fails, it asks the Muse Ember model for a reproduction and proposes candidate patches, each checked on a copy. Submitted on 2026-12-01. | The contest's submission page needs the entrant's sign-in. |
+| Meta Global AI Developer Hackathon entry: a physics agent whose code changes are accepted only by checks held outside the model. The earlier public record of this page dates a 2026-10-28 submission; release `v1.1.0` is dated 2026-11-03. Meta's winners post, read on 2026-12-10, names its winners from more than 5,300 projects; this entry is not among them. | The code is public ([repository](https://github.com/brennandec/meta-ai-hackathon-2026); its two tags, `v1.0.0` and `v1.1.0`, point at one commit). It has no README or licence file, its launcher states that it is not standalone, and it serves interface files that are not in the repository. It does not run from a fresh copy yet. |
+| ARC Prize on Kaggle: the ARC-AGI-2 solver's rules were written by studying public ARC-AGI-2 tasks. By the author's own check its two attempts matched 237 of 259 outputs (91.5%) on the competition's public test file; on the hidden tasks it scored zero, on the public leaderboard and in the final standings (Entered, above), so the 91.5% does not show it solves new tasks. | The notebook is not public. |
+| FlagOS Open Computing Global Challenge, track one: operator kernels that must give correct results on seven chip platforms, written by AI models and submitted from 2026-11-07 to 2026-11-12. By the challenge portal's report on 2026-11-12, four of the five operators passed on all seven platforms and the fifth on six. The portal's speed figure for one operator on one platform ranged from under 0.01 times to 14.94 times the portal's reference; averaged over the seven platforms, the four that passed everywhere had 7.79, 2.72, 2.11 and 1.74 times, and three of those four were slower than the reference on at least one platform. The challenge's Kaggle listing gives 2026-12-30 as its deadline; no ranking or prize result found. | The challenge portal needs the entrant's sign-in, and the kernels are not public. |
 | Contract review on public contracts (below). | The run records are private. |
 | Resident State, a local runtime: built, not yet released. The idea it rests on, keeping working data in binary form instead of converting it to text, has a browser test anyone can run: [Battlegrounds](https://manymoats.com/battlegrounds) (Try, above). That page tests the idea, not the runtime. | No public build or recording. |
 | Startup programs (below). | No public page shows the acceptances. |
@@ -183,6 +208,9 @@ Expected: `656`, `652`, `"suite":"16/16"`, `"suite":"62/62"`, then `656 of 656 r
   credits across two credits.
 - **NVIDIA Inception** — a member by 2026-11-30, when its member
   portal was read; the membership gives discounts and training codes, not cash.
+
+Refused: the Google for Startups Cloud Program, by 2026-11-16, because
+the founding team could not be verified from the company's website.
 
 Program credits are not investment. Manymoats llc has raised no
 outside capital; it is bootstrapped by its founder, Brennan DeCrow.
@@ -231,6 +259,7 @@ The previous version of this page gave 139,610 commits, 150,919 files and 6,353,
 | Machine verification | `node verify-public-record.mjs` prints a FAIL line on a fresh copy with network access |
 | Kernel ranks | the organizer's board or data shows `dogfoodarchitect` at other places, or not at all |
 | Entered rows | the contest pages show a different status |
+| Contest entry list | a contest page shows an entry by the author that the list lacks, or a result the list does not give |
 | Import Repair | the demo accepts a price with a fraction of a cent, or `node verify-stage.mjs` prints anything else on a fresh copy |
 | Battlegrounds | the page does not load, or **Run comparison** does not run both paths to the same checksum |
 | September run | the recount commands print anything else |
@@ -240,6 +269,15 @@ The previous version of this page gave 139,610 commits, 150,919 files and 6,353,
 ## Changes
 
 ### In this version
+
+- Snapshot date on this page: 2026-12-10.
+- Entered opens with every contest entry, thirteen in all, by submission date, each with its result and where this page checks it; In brief counts them.
+- New rows under Entered: the PayPal AI Hackathon entry, and three Kaggle competitions with their final standings: the Gemma 4 Developer Agent Competition and both ARC Prize 2026 competitions, ARC-AGI-2 and ARC-AGI-3. The Muse Ember entry moves from House to Entered: the contest's public gallery lists it. New row under House: the FlagOS Open Computing Global Challenge entry.
+- Corrected: the UGREEN row now says the entry is not among the 30 finalists named on 2026-11-27; the version of 2026-12-09 said only that a second round had begun.
+- Updated: the Gemma 4 paper track has named three prize papers, and this entry is not among them; the Meta Global AI Developer Hackathon row adds Meta's winners post, which does not name the entry; the ARC-AGI-2 row under House adds the final standings; Startup programs adds the refusal by the Google for Startups Cloud Program.
+- Kernel boards: the checker's run on 2026-12-10 re-read the five boards, and every check passed; the attempt counts in the new table come from the same organizer data.
+
+### In the version of 2026-12-09
 
 - Snapshot date on this page: 2026-12-09.
 - Kernel boards read again on 2026-12-09: the same ranks and speed figures as on 2026-11-23.
