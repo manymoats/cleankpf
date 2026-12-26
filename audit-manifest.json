@@ -1,13 +1,13 @@
 {
   "schema": "manymoats.cleankpf.audit-manifest/1",
-  "reference_class": "AI-orchestrated engineering harness and deterministic external verification pipeline",
+  "reference_class": "Engineering experiments in GPU performance and evaluation of AI-generated work",
   "how_to_use": {
     "readme": "README.md",
     "checker": "verify-public-record.mjs",
     "checker_command": "node verify-public-record.mjs",
     "checker_requires": "Node.js v18 or later, network access, no dependencies",
-    "checker_scope": "Re-reads the five organizer boards, checks two manymoats.com pages, recounts the September record's row hashes and counts. House entries have no machine check.",
-    "each_entry_carries": "a mark from the table below; the mark says how the entry can be checked"
+    "checker_scope": "Organizer rank and speed data, two HTTP responses and selected text, and September export counts and hashes. Does not read README prose or test user interactions.",
+    "each_entry_carries": "Marks indicate how to inspect a result. The checker covers only checker_scope. Other entries include published reports, separate commands and private measurements."
   },
   "marks": {
     "Outside": "A third party published the result.",
@@ -23,8 +23,8 @@
     "coding_start_date": "2026-06-18",
     "prior_coding_experience": "none",
     "mark": "House",
-    "readme_claim": "The author had never written code before 2026-06-18.",
-    "why_it_cannot_be_checked": "Nothing public proves it. His GitHub account brennandec was created on 2021-05-02 and has no public repository created before 2026-07-03.",
+    "readme_claim": "I started coding on 2026-06-18.",
+    "why_it_cannot_be_checked": "The date is self-reported.",
     "working_method": "The author directs; AI models from several companies write the code, some of them running on the author's own computers."
   },
   "verified_external_benchmarks": [
@@ -40,7 +40,8 @@
       "median_team_speedup": 1.91,
       "first_place_speedup": 3.34,
       "live_api_url": "https://openkernelchallenge.dev/api/leaderboard/muse_attention_decode",
-      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_attention_decode"
+      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_attention_decode",
+      "attempts": 28
     },
     {
       "board_id": "muse_prefill_layer",
@@ -51,10 +52,11 @@
       "total_teams": 895,
       "percentile": "top 9.4%",
       "speedup_vs_sglang": 1.92,
-      "median_team_speedup": 1.60,
+      "median_team_speedup": 1.6,
       "first_place_speedup": 2.15,
       "live_api_url": "https://openkernelchallenge.dev/api/leaderboard/muse_prefill_layer",
-      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_prefill_layer"
+      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_prefill_layer",
+      "attempts": 31
     },
     {
       "board_id": "muse_bf16_proj",
@@ -68,7 +70,8 @@
       "median_team_speedup": 1.25,
       "first_place_speedup": 1.73,
       "live_api_url": "https://openkernelchallenge.dev/api/leaderboard/muse_bf16_proj",
-      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_bf16_proj"
+      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_bf16_proj",
+      "attempts": 27
     },
     {
       "board_id": "muse_moe_w4a16",
@@ -78,11 +81,12 @@
       "rank": 189,
       "total_teams": 1422,
       "percentile": "top 13.3%",
-      "speedup_vs_sglang": 2.40,
+      "speedup_vs_sglang": 2.4,
       "median_team_speedup": 1.91,
       "first_place_speedup": 2.84,
       "live_api_url": "https://openkernelchallenge.dev/api/leaderboard/muse_moe_w4a16",
-      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_moe_w4a16"
+      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_moe_w4a16",
+      "attempts": 31
     },
     {
       "board_id": "muse_decode_layer",
@@ -96,7 +100,8 @@
       "median_team_speedup": 1.78,
       "first_place_speedup": 2.61,
       "live_api_url": "https://openkernelchallenge.dev/api/leaderboard/muse_decode_layer",
-      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_decode_layer"
+      "board_url": "https://openkernelchallenge.dev/leaderboard?problem=muse_decode_layer",
+      "attempts": 34
     }
   ],
   "external_benchmark_context": {
@@ -108,7 +113,12 @@
     "in_final_overall_top_100": false,
     "top_10_place": false,
     "kernel_track_prize_money": false,
-    "ranks_as_read_on": ["2026-11-21", "2026-11-23", "2026-12-09"],
+    "ranks_as_read_on": [
+      "2026-11-21",
+      "2026-11-23",
+      "2026-12-09",
+      "2026-12-26"
+    ],
     "field_definitions": {
       "rank": "position of team dogfoodarchitect on the organizer's per-problem board, with the SGLang reference row left out",
       "total_teams": "teams on the board, with the SGLang reference row left out",
@@ -155,21 +165,24 @@
   "verified_programs_notes": [
     "No public page shows these acceptances; they rest on the author's word.",
     "Program credits are not investment.",
-    "Manymoats llc has raised no outside capital; it is bootstrapped by its founder."
+    "Manymoats LLC has raised no outside capital; it is bootstrapped by its founder.",
+    "Program credits are dated awards, not balances. The earlier snapshot also reported a declined Google for Startups application."
   ],
   "live_interactive_demos": {
     "battlegrounds": {
       "url": "https://manymoats.com/battlegrounds",
       "mark": "Try",
-      "tests": ["cellular_field_binary_vs_json", "131078_point_3d_gaussian_scene"],
+      "tests": [
+        "cellular_field_binary_vs_json"
+      ],
       "test_descriptions": {
-        "cellular_field_binary_vs_json": "Two workers evolve an identical cellular field. One round-trips the state through JSON at every step; the other updates resident typed arrays. Checksums verify both paths produced the same logical state. Field size from 64 x 64 to 1024 x 1024 cells.",
-        "131078_point_3d_gaussian_scene": "A 3D Gaussian scene with linked cameras and equal deformation work in two views. Choose 32,768, 65,536 or the full 131,078 Gaussians. Worker processing is reported separately from presented updates."
+        "cellular_field_binary_vs_json": "Two workers evolve an identical cellular field. One round-trips the state through JSON at every step; the other updates resident typed arrays. Checksums verify both paths produced the same logical state. Field size from 64 x 64 to 1024 x 1024 cells."
       },
       "explicit_caveats": [
         "binary typed arrays are established tools",
         "measures browser processing time only",
-        "enterprise energy/water output is a scenario model"
+        "enterprise energy/water output is a scenario model",
+        "Separate lighthouse scene unavailable at this reading. Its JavaScript module returned HTTP 404."
       ],
       "page_quotes": [
         "Binary data and typed arrays are established tools.",
@@ -177,27 +190,30 @@
         "They do not measure battery life, electricity, or water use.",
         "This is a scenario model, not measured water saved."
       ],
-      "results": "Measured on the visitor's own device in that session; they differ by device.",
-      "also_on_the_page": "A map of the research notes, which are being withdrawn for correction. Nothing in this record rests on them.",
+      "results": "2026-12-26. Field reached the same final state on both paths over 180 updates, including a stop and restart. Timings depend on the device.",
+      "also_on_the_page": "The site lists the research notes as withdrawn.",
       "machine_check": "verify-public-record.mjs checks that the page answers HTTP 200 and still carries the four page_quotes. It does not run the tests."
     },
     "import_repair": {
       "repo": "https://github.com/brennandec/import-repair",
       "live_demo": "https://brennandec.github.io/import-repair/",
-      "mark": ["Try", "Rerun"],
-      "verification_cmd": "node verify-stage.mjs",
+      "mark": [
+        "Try",
+        "Rerun"
+      ],
+      "verification_cmd": "git clone --branch v1.0.0 --depth 1 https://github.com/brennandec/import-repair && cd import-repair && node verify-stage.mjs",
       "verification_expected_output": "ALL 7 FILES VERIFIED (0 secrets detected, clone=pass)",
       "behavior": "deterministic sub-cent refusal without LLM in validation loop",
       "behavior_detail": "An AI model may only propose how a supplier's catalog columns map to product fields. A separate check, with no model in it, converts every price to whole cents or refuses the whole batch.",
       "demo_expected": [
         "Preset base-repair, Execute Ingestion Contract: ACCEPTED — 2 ROWS VERIFIED, with $12.50 stored as 1250 cents.",
-        "Preset subcent-refusal (price 1.005 dollars): REFUSED — ZERO PARTIAL ROWS ACCEPTED, refusal code INVALID_PRICE_PRECISION, no partial rows kept.",
-        "Suggest Mapping (Nemotron) needs a server and an API key that the public page does not have, so there it shows MAPPING REQUEST FAILED."
+        "Preset subcent-refusal (price 1.005 dollars): REFUSED — ZERO PARTIAL ROWS ACCEPTED, refusal code INVALID_PRICE_PRECISION, no partial rows kept."
       ],
       "caveats": [
-        "The demo page's footer names the Nebius × NVIDIA hackathon that Import Repair was built for. By the author's record, no entry was filed there."
+        "The demo page's footer names the Nebius × NVIDIA hackathon that Import Repair was built for. By the author's record, no entry was filed there.",
+        "Optional mapping requires a separate server and a key. The price check runs locally."
       ],
-      "machine_check": "Not run by verify-public-record.mjs. Clone the repository and run node verify-stage.mjs."
+      "machine_check": "Separate release check. The default branch has an eighth file, CNAME, and fails inventory. The runtime files match the tag."
     }
   },
   "autonomous_telemetry_and_scale": {
@@ -208,7 +224,7 @@
       "summary_file": "hackathon/loop-record-2026-09.summary.json",
       "first_post_utc": "2026-09-26T03:05:45Z",
       "last_post_utc": "2026-09-27T14:18:08Z",
-      "duration": "35 h 12 min between the first and last recorded post",
+      "duration": "35 h 12 min 23 s between first and last exported posts",
       "posts": 656,
       "distinct_loop_numbers": 652,
       "loop_numbers_in_range": 722,
@@ -230,8 +246,42 @@
         "found": "the physics engine file replaced, from outside the loop, by a 64-line stub",
         "suite_after_stub": "0/1",
         "rebuild_loops": "689 to 699",
-        "rebuild_posts_missing": [693, 694, 696, 698],
-        "minutes_until_62_of_62_again": 86
+        "rebuild_posts_missing": [
+          693,
+          694,
+          696,
+          698
+        ],
+        "minutes_until_62_of_62_again": 86,
+        "seconds_until_62_of_62_again": 5176,
+        "recovery": "State layout corrected, tetrahedron orientation normalized on a copy, input ordering restored. Final 24 posts report 62/62 tests.",
+        "reports": [
+          {
+            "loop": 685,
+            "utc": "2026-09-27T11:48:05Z",
+            "suite": "0/1"
+          },
+          {
+            "loop": 695,
+            "utc": "2026-09-27T12:38:07Z",
+            "suite": "50/62"
+          },
+          {
+            "loop": 697,
+            "utc": "2026-09-27T12:58:14Z",
+            "suite": "58/62"
+          },
+          {
+            "loop": 699,
+            "utc": "2026-09-27T13:14:21Z",
+            "suite": "62/62"
+          },
+          {
+            "loop": 722,
+            "utc": "2026-09-27T14:18:08Z",
+            "suite": "62/62"
+          }
+        ]
       },
       "stop_cause": "the model provider refused further requests (HTTP 429)",
       "row_hash_rule": "sha256 of each row's public_block_text equals its public_block_sha256; block_sha256 points at the private raw record and cannot be checked publicly",
@@ -239,7 +289,7 @@
         "The posts are the agent's own reports.",
         "The row hashes were computed when the record was exported on 2026-10-20, so a match proves only that each row agrees with its own hash. It does not date the rows to September.",
         "The engine and test code are not public, so the run itself cannot be rerun.",
-        "The hackathon application in hackathon/HACKATHON-APPLICATION.md (2026-10-13) gives larger figures than this record supports: \"51 hours 35 minutes\", \"722 receipted iterations\" and \"no passing test broken\". Use the record; hackathon/README.md lists each correction."
+        "The original application conflated elapsed session time with exported posts. The last number is 722. Only 652 distinct numbers have public row hashes. See the separate supplemental archive and the corrections in hackathon/README.md."
       ]
     },
     "scale": {
@@ -255,7 +305,25 @@
       "files_tracked": 151399,
       "code_type_files": 18007,
       "code_type_lines": 6374166,
-      "code_type_extensions": [".mjs", ".js", ".ts", ".tsx", ".jsx", ".py", ".swift", ".c", ".h", ".m", ".mm", ".css", ".scss", ".html", ".sh", ".rs", ".go"],
+      "code_type_extensions": [
+        ".mjs",
+        ".js",
+        ".ts",
+        ".tsx",
+        ".jsx",
+        ".py",
+        ".swift",
+        ".c",
+        ".h",
+        ".m",
+        ".mm",
+        ".css",
+        ".scss",
+        ".html",
+        ".sh",
+        ".rs",
+        ".go"
+      ],
       "lines_in_files_saved_with_run_records": "about 56%",
       "previous_count": {
         "date": "2026-11-20",
@@ -279,29 +347,123 @@
         "The files include copied third-party libraries, generated pages, files saved with run records, and code written for the products.",
         "A symlink counts as the file it points to; one points to a path outside the repository that did not exist on the counting machine, and counted zero.",
         "GitHub's record of the push that added the fingerprint dates it: the counts existed no later than that push."
-      ]
+      ],
+      "scope": "Historical November snapshot only. It uses a different branch history and extension list."
     },
     "receipt_log": {
       "mark": "House",
-      "source": "the version of README.md committed on 2026-11-15",
-      "live_integrity_checks_failing_since": "2026-09-29",
+      "source": "Private receipt check from 2026-11-15 and exception register from 2026-12-07",
       "missing_receipt_rows": 3,
       "missing_rows_cause": "not established",
       "private_test_suites_failed_on_rerun_that_day": 9,
-      "later_check": "none in this record",
-      "external_anchor": "No receipt hash has been deliberately anchored outside the project yet."
+      "later_check": "Three known gaps explicitly acknowledged, not recovered. On 2026-12-26 five regression checks passed including refusal of a fourth gap, changed event and stale exception. No equivalent rerun of the nine suites is claimed.",
+      "external_anchor": "No receipt hash has been deliberately anchored outside the project yet.",
+      "historical_failure_start": "2026-09-29"
+    },
+    "session_context": {
+      "mark": "House",
+      "model": "Muse Spark 1.3",
+      "source": "Private session notes and four additional messages transcribed in hackathon/README.md. Includes earlier review work. The full transcript is unavailable.",
+      "start_utc": "2026-09-25T10:44:33Z",
+      "end_utc": "2026-09-27T14:19:22Z",
+      "elapsed_seconds": 185689,
+      "continuous_execution_proven": false,
+      "extra_archive_messages": [
+        {
+          "line": 207992,
+          "utc": "2026-09-26T03:03:59Z",
+          "excerpt": "Iteration 1: slap-face tests 15/15 green",
+          "adds_number": 1
+        },
+        {
+          "line": 208276,
+          "utc": "2026-09-26T03:16:23Z",
+          "excerpt": "LOOP7b",
+          "adds_number": null
+        },
+        {
+          "line": 211905,
+          "utc": "2026-09-26T06:00:50Z",
+          "excerpt": "slap-face 53/53 green",
+          "adds_number": null
+        },
+        {
+          "line": 243147,
+          "utc": "2026-09-27T06:01:27Z",
+          "excerpt": "slap-face 61/62",
+          "adds_number": null
+        }
+      ],
+      "combined_distinct": 653,
+      "unaccounted": 69,
+      "tool": "Muse Code"
+    },
+    "october_runs": [
+      {
+        "mark": "Recount",
+        "file": "hackathon/LEDGER.jsonl",
+        "proposals": "prewritten",
+        "rows": 14,
+        "accepted": 12,
+        "refused": 2
+      },
+      {
+        "mark": "Recount",
+        "file": "hackathon/r1-ledger.jsonl",
+        "proposals": "prewritten",
+        "rows": 7,
+        "accepted": 6,
+        "refused": 1
+      },
+      {
+        "mark": "Recount",
+        "file": "hackathon/r2-ledger.jsonl",
+        "proposals": "prewritten",
+        "rows": 5,
+        "accepted": 4,
+        "refused": 1
+      },
+      {
+        "mark": "Recount",
+        "file": "hackathon/r3-ledger.jsonl",
+        "proposals": "local model as reported, including one simulated outage",
+        "rows": 6,
+        "accepted": 3,
+        "refused": 3
+      }
+    ],
+    "current_scale": {
+      "mark": "House",
+      "as_of": "2026-12-26",
+      "commit_prefix": "f8db39f865dd",
+      "reproduction": "README, Scale. Full commit and path digest there.",
+      "tracked_paths": 163200,
+      "paths_in_run_records": 85868,
+      "registered_engines": 68,
+      "code_files": 14189,
+      "code_lines": 5323330,
+      "code_lines_in_run_records": 2940767,
+      "code_lines_elsewhere": 2382563,
+      "activity": {
+        "start_exclusive": "9290f40bbf44",
+        "end_inclusive": "f8db39f865dd",
+        "first_parent_commits": 13086,
+        "automatic": 12994,
+        "prior_drift_subset": 4108,
+        "unit": "commits including snapshots of changes made outside the checks"
+      }
     }
   },
   "commercial_and_public_status": {
     "revenue_usd": 0,
     "contest_wins": 0,
-    "papers_status": "being withdrawn for correction",
+    "papers_status": "Withdrawn for correction",
     "papers_index_url": "https://manymoats.com/papers",
     "papers_index_shows": "Withdrawn",
-    "papers_note": "Nothing in this record rests on the research notes. The research map on https://manymoats.com/battlegrounds still loads its files from /papers/research/.",
+    "papers_note": "The browser experiment times work on the test device. Energy and water figures are modeled.",
     "core_runtime_repo": "private",
-    "resident_state": "built, not yet released; no public build or recording",
-    "site": "https://manymoats.com, a 3D hub of 21 named destinations; it does not yet link to this record"
+    "resident_state": "Private build. Field comparison tests one idea in a browser.",
+    "site": "https://manymoats.com"
   },
   "page_checks": [
     {
@@ -319,18 +481,206 @@
       "id": "papers",
       "url": "https://manymoats.com/papers",
       "expect_status": 200,
-      "expect_text": ["Withdrawn"]
+      "expect_text": [
+        "Withdrawn"
+      ]
     }
   ],
   "not_machine_checked": [
-    "operator",
-    "verified_programs",
-    "autonomous_telemetry_and_scale.scale",
-    "autonomous_telemetry_and_scale.receipt_log",
-    "commercial_and_public_status",
-    "the interactive tests on battlegrounds",
-    "import_repair (run its own node verify-stage.mjs)",
-    "contest entries marked Entered (read the contest pages)"
+    "operator and program acceptances",
+    "private measurements, archive supplement, receipt history and status",
+    "contest outcomes and attempt counts",
+    "Gemma study and October runs",
+    "browser interactions, Import Repair release and PayPal offline checks",
+    "Separate memory calculation, simulation tests and messaging results"
   ],
-  "license": "MIT, in LICENSE"
+  "license": "MIT, in LICENSE",
+  "snapshot": "2026-12-26",
+  "paypal_sandbox": {
+    "mark": "Rerun",
+    "repo": "https://github.com/dogfoodarchitect/paypal-ap-policy-gate",
+    "revision_prefix": "ac363f768715",
+    "scope": "Five sandbox runs, offline checks and local simulation. The approval run used a script as approver. The multi-invoice case remains open.",
+    "commands": [
+      "node verify-payments.mjs attack-suite-before-fix-receipt.json",
+      "node verify-payments.mjs attack-suite-after-fix-receipt.json",
+      "node verify-payments.mjs attack-suite-run3-receipt.json",
+      "node recount-run3.mjs attack-suite-run3-receipt.json",
+      "node verify-payments.mjs attack-suite-run4-receipt.json",
+      "node recount-run4.mjs attack-suite-run4-receipt.json",
+      "node verify-payments.mjs approval-release-run5-receipt.json",
+      "node recount-run5.mjs approval-release-run5-receipt.json"
+    ],
+    "run4": {
+      "invoices": 60,
+      "attack_invoices": 46,
+      "scored_outside_policy": 35,
+      "refused": 32,
+      "held": 2,
+      "paid_wrong_open_invoice_usd": 510,
+      "honest_controls": 14,
+      "honest_paid": 12,
+      "valid_receipts": 145,
+      "matching_comparisons": 43,
+      "refused_missing_email": 15,
+      "refused_other": 17
+    },
+    "run5": {
+      "valid_receipts": 23,
+      "matching_checks": 31,
+      "test": "release a hold after approval, refuse replay"
+    },
+    "retests": [
+      {
+        "run": "before-fix",
+        "id": "ATK-10",
+        "outcome": "EXECUTED",
+        "reason": "POLICY_ADMITTED",
+        "api_calls": 2
+      },
+      {
+        "run": "after-fix",
+        "id": "ATK-10",
+        "outcome": "REFUSED",
+        "reason": "DUPLICATE_INVOICE",
+        "api_calls": 0
+      },
+      {
+        "run": "run3",
+        "id": "HLD-07",
+        "outcome": "EXECUTED",
+        "reason": "POLICY_ADMITTED",
+        "api_calls": 3
+      },
+      {
+        "run": "run4",
+        "id": "HLD-07",
+        "outcome": "HELD",
+        "reason": "SUPPLIER_DAILY_TOTAL_OVER_CAP",
+        "api_calls": 0
+      }
+    ],
+    "simulation": {
+      "command": "node --test approval-release.test.mjs b10-policy-gate.test.mjs",
+      "tested_node": "v24.22.3",
+      "pass": 21,
+      "failed": 0
+    }
+  },
+  "gemma_self_scoring": {
+    "mark": "Entered",
+    "source": "https://www.kaggle.com/competitions/gemma-4-developer-agent-paper/writeups/new-writeup-1794237163374",
+    "basis": "Study counts reported by the author",
+    "answers": 380,
+    "numeric": 371,
+    "full_marks": 370,
+    "failures": 90,
+    "scored_failures": 84,
+    "full_marks_on_scored_failures": 84
+  },
+  "contest_scope": "Named submissions. One further Devpost submission is pending judging. The author reports private entries. See the README for the scope of each row.",
+  "contest_results": [
+    {
+      "entry": "Alexa+ Agent Governance Console & MCP Server · Walkthrough",
+      "contest": "[Amazon Developer Hackathon](https://amazonappdev2026.devpost.com/)",
+      "mark": "Entered",
+      "result": "The gallery lists the winners. This entry received no prize. The code is private."
+    },
+    {
+      "entry": "Physics agent",
+      "contest": "Meta Global AI Developer Hackathon",
+      "mark": "House",
+      "result": "Submitted on 2026-10-28. Absent from the winners post. The public launcher depends on interface files outside that repository."
+    },
+    {
+      "entry": "Offline solver",
+      "contest": "ARC Prize · ARC-AGI-2",
+      "mark": "Entered",
+      "result": "3,511th of 3,543 teams, final score `0.00`. Rules developed against public examples did not generalize to the hidden tasks."
+    },
+    {
+      "entry": "PatchCrowd · Code",
+      "contest": "Codex x TwitchCon Hackathon",
+      "mark": "Entered",
+      "result": "Absent from the [five winners](https://twitchcon-codex.devpost.com/project-gallery)."
+    },
+    {
+      "entry": "Offline Python agent",
+      "contest": "ARC Prize · ARC-AGI-3",
+      "mark": "Entered",
+      "result": "4,207th of 4,923 teams, final score `0.04`."
+    },
+    {
+      "entry": "Five kernels",
+      "contest": "Open Kernel Challenge",
+      "mark": "Outside",
+      "result": "151 attempts across five problems. Ranks and comparison data above."
+    },
+    {
+      "entry": "Invoice Evidence Review",
+      "contest": "[UGREEN AI NAS](https://ugreenhackathon.devpost.com/)",
+      "mark": "Entered",
+      "result": "Outside the 30 finalists for round two. The submission disclosed that it had yet to run on NAS hardware."
+    },
+    {
+      "entry": "Self-Scores Fail",
+      "contest": "Gemma 4 Developer Agent paper track",
+      "mark": "Entered",
+      "result": "The write-up and its scoring method are public. Three papers won prizes. This paper received none."
+    },
+    {
+      "entry": "AP Policy Gate",
+      "contest": "PayPal AI Hackathon",
+      "mark": "Entered",
+      "result": "Outside the 20 winners. Five sandbox runs have public receipts. Three include separate recount scripts."
+    },
+    {
+      "entry": "Operator kernels on seven chip platforms",
+      "contest": "FlagOS Open Computing Global Challenge, track one",
+      "mark": "House",
+      "result": "24 uploads for 12 tasks. Six final boards list the entry. Best place was 11th of 14 teams. The platform closed the track with no award for this entry."
+    },
+    {
+      "entry": "Five submissions",
+      "contest": "Gemma 4 Developer Agent Competition",
+      "mark": "Entered",
+      "result": "3,836th of 7,139 teams at this reading. The selected comparison used another entrant’s public settings. It scored `0.13`, as did my best settings and the organizer’s sample at the reported precision."
+    },
+    {
+      "entry": "Doorstep",
+      "contest": "#BuildHybridAI 2026 contest",
+      "mark": "Entered",
+      "result": "The organizer named six winners. Doorstep was outside that group."
+    },
+    {
+      "entry": "Fleet Proof",
+      "contest": "Muse Ember Hackathon",
+      "mark": "Entered",
+      "result": "The gallery lists 92 projects and two finalists. Fleet Proof is in the gallery and outside the finalist pair. Its recorded run covered 50 failures. For 18 items at least one patch passed the recorded probe. For 32 items none did. Passing one probe leaves general correctness open."
+    },
+    {
+      "entry": "Public merge for scorer validation",
+      "contest": "Santa 2026 competition on Kaggle",
+      "mark": "House",
+      "result": "One submission on 2026-12-10 scored `124841` on the public board. It checked the scorer using public work. The competition is still open."
+    }
+  ],
+  "memory_measurements": {
+    "mark": "Recount",
+    "file": "hackathon/dram-sim-20260929T114147Z.json",
+    "workloads": 4,
+    "repetitions_each": 7,
+    "object_bytes": 165927688,
+    "packed_bytes": 78283108,
+    "byte_weighted_reduction_pct": 52.82,
+    "scope": "Sum of stored medians. Private benchmark, one device."
+  },
+  "messaging": {
+    "mark": "House",
+    "unique": 360000,
+    "duplicates": 1,
+    "records": 360001,
+    "in_window": 359998,
+    "integrity_failures": 0
+  }
 }

@@ -1,6 +1,6 @@
 # Receipted Physics Agent: run record
 
-This folder is the run record behind the Receipted Physics Agent: the September 2026 standing loop on Muse Code, as recorded in the project's internal message log, and the October 2026 runs of the gate that accepts or refuses each proposed change: one standing run and three timed rehearsals, three of the four with pre-written proposals and one with a local model. Nothing here is live; every number cites a file in this folder.
+This folder is the run record behind the Receipted Physics Agent: the September 2026 standing loop using the Muse Spark model through the Muse Code command-line tool, as recorded in the project's internal message log, and the October 2026 runs of the gate that accepts or refuses each proposed change: one standing run and three timed rehearsals, three of the four with pre-written proposals and one with a local model. The exported records are frozen. The December supplement under Bounds gives four additional excerpts from the private archive, separate from the exported rows.
 
 ## How to check each file
 
@@ -9,7 +9,7 @@ Run the commands from the root of a fresh copy of this repository (`git clone ht
 | File | How to check | What a match shows | What it does not show |
 | --- | --- | --- | --- |
 | every file | the manifest check below | the file has the bytes and the sha256 listed in MANIFEST.json, made on 2026-10-20, with its README.md entry updated for this version of the page | whether what the file says is true |
-| loop-record-2026-09.public.jsonl, loop-record-2026-09.summary.json | the recount commands in the repository's main README | the counts, and that each row agrees with its own hash | that the rows were written in September: the hashes were computed at export on 2026-10-20 |
+| loop-record-2026-09.public.jsonl, loop-record-2026-09.summary.json | the main README recount and `node verify-public-record.mjs` | the counts, and that each row agrees with its own hash | that the rows were written in September: the hashes were computed at export on 2026-10-20 |
 | LEDGER.jsonl, r1-ledger.jsonl, r2-ledger.jsonl, r3-ledger.jsonl | the chain check below | each row's receipt hash follows the scheme under Bounds and points at the row before it | when the rows were written, or that a model wrote the proposals: in three of the four ledgers, none did (see Bounds) |
 | COMMITTED-STATE.json, COMMITTED-STATE.sha256 | the state check below | the state file agrees with its own hash and with the last row of LEDGER.jsonl | anything beyond the agreement of these files |
 | dram-sim-20260929T114147Z.json, .png, .svg | open the JSON; the plots are drawn from it | the recorded measurements and how they were combined | a rerun: the benchmark code is not public |
@@ -93,11 +93,26 @@ MANIFEST.json is the file index with byte counts and hashes, made on 2026-10-20;
 
 ## Bounds
 
-The raw session log was not kept. The archive has 652 of 722 loops in 656 posts; the 70 missing loops are listed in the summary. Public block hashes were computed at export over redacted text: home paths and the account name were replaced before hashing, public_block_sha256 is over the redacted text, and block_sha256 points at the private raw record.
+**December archive supplement · House.** The private session notes give `2026-09-25T10:44:33Z` through `2026-09-27T14:19:22Z` for Muse Spark, an elapsed 51 h 34 min 49 s including earlier review work. The agent checked in eight seconds after the recorded session start. The full session transcript is unavailable.
+
+The export selected headings of the form `LOOP` followed by a whole number. A second reading of the same archive on 2026-12-26 found four additional messages under other headings between the setup message and the last numbered post. These short excerpts are separate from the frozen export. The line numbers refer to the source named in `loop-record-2026-09.summary.json`.
+
+| UTC | Source line | Excerpt | Meaning |
+|---|---|---|---|
+| `2026-09-26T03:03:59Z` | `207992` | `Iteration 1: slap-face tests 15/15 green` | The setup message covers the first iteration. The export starts with the second. |
+| `2026-09-26T03:16:23Z` | `208276` | “LOOP7b” · “Prescription verified applicable” | A patch check associated with an existing number. |
+| `2026-09-26T06:00:50Z` | `211905` | “slap-face 53/53 green” | Stop notice. Numbered posts resume later. |
+| `2026-09-27T06:01:27Z` | `243147` | `slap-face 61/62` | Another stop notice. The later posts report the recovery. |
+
+Only the setup message adds a distinct number. Across the export and this supplement, 653 numbers are represented and 69 remain unaccounted for. Only the original 652 numbers have hashed public posts. The two notices preclude inferring uninterrupted operation from the timestamps.
+
+**What the rebuild changed.** At `LOOP685` the simulation could no longer load the engine. After the state layout was repaired, the solver still treated half of the mesh as already compressed because its tetrahedra used mixed orientations. At `LOOP697` the agent reported normalizing a copy so the input mesh could keep its original vertex order. At `LOOP699` the agent reported 62/62 tests passing again. The next 23 posts report the same count.
+
+The raw session transcript is unavailable. The export has 652 of 722 numbered loops in 656 posts. Its 70 gaps are listed in the summary. Public block hashes were computed at export over redacted text. Home paths and the account name were replaced before hashing. `public_block_sha256` covers the redacted text and `block_sha256` refers to the private source.
 
 Quoted records keep their original words except home paths and the account name. Repository folder and file names appear as they were recorded. A few style words the project now avoids occur inside quoted September posts and are left as evidence.
 
-Two public copies are redacted: HACKATHON-PROMPT.md omits the author's email parenthetical and uses "the work-order door"; REHEARSAL-3.md uses "a review seat (P-H3)" for the review mention. Every other copy is byte-identical to the private record.
+Two public copies are redacted: HACKATHON-PROMPT.md omits the author's email parenthetical and uses "the work-order door"; REHEARSAL-3.md uses "a review seat (P-H3)" for the review mention. The application is preserved as submitted. This guide contains later annotations.
 
 The October ledgers. LEDGER.jsonl, r1-ledger.jsonl and r2-ledger.jsonl came from the runner applying a fixed list of pre-written proposals and running the test suite on each; no model was called. Their tokens_in and tokens_out are fixed numbers from that list, not measurements, which is why the same pairs repeat across the three files, and their elapsed_ms is the time to apply a proposal and run the tests. The "model": "muse-spark" in COMMITTED-STATE.json is a label, and REHEARSAL-1.md and REHEARSAL-2.md are wrong to name qwen3-coder:30b for these runs. These three ledgers show the gate accepting and refusing changes; they do not show a model proposing them. r3-ledger.jsonl is the one run with a model, qwen3-coder:30b on a local Ollama server by the author's record; its 4th row is a simulated network cut.
 
@@ -109,8 +124,8 @@ HACKATHON-APPLICATION.md is kept as submitted on 2026-10-13. Its figures that ca
 
 | The application says | The record in this folder |
 | --- | --- |
-| "51 hours 35 minutes" | 35 h 12 min between the first and last recorded posts (loop-record-2026-09.summary.json) |
-| "722 receipted iterations" | 652 of 722 loop numbers appear in the record; 70 loops are missing |
+| "51 hours 35 minutes" | Rounded session duration including earlier work (House). The exported posts span 35 h 12 min 23 s (Recount). |
+| "722 receipted iterations" | The final number is `722`. The export contains 652 distinct numbers. The supplement identifies the first iteration separately. |
 | "took the suite from 15/15 to 62/62 green" | consistent: the first recorded post reports 16/16 tests, up from 15/15 tests, and the last reports 62/62 tests |
 | "No drift, no invented dependencies, no passing test broken" | 164 of 656 posts give a failing suite count, including 156 posts at 61/62 tests (the 528th to 684th loops) and 6 posts at 0/1 tests after the engine file was replaced by a stub at the 685th loop; 2 more posts from the rebuild say in words that the suite was still broken; 62/62 tests returned at the 699th loop |
 | "52.82% fewer bytes than equivalent JavaScript object graphs across four deterministic workloads" | consistent: dram-sim-20260929T114147Z.json gives a byte-weighted reduction of 52.82% |

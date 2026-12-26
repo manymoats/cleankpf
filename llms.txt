@@ -1,8 +1,8 @@
 # manymoats public record
 
-> The public record of an AI-orchestrated engineering harness with a deterministic external verification pipeline: one person directs AI models that write the code, and every result carries a mark that says how it can be checked (Outside, Try, Rerun, Entered, Recount, House). No contest win and no revenue; the main code is private.
+> One person directs models that write code. This record pairs GPU benchmarks with experiments on how to check an agent’s work. [README](https://github.com/manymoats/cleankpf/blob/main/README.md) · 2026-12-26. The main project is private. No contest win or revenue reported.
 
-Start with the manifest and its checker: `node verify-public-record.mjs` (Node.js v18 or later, no packages) re-reads the five organizer boards, checks two manymoats.com pages and recounts the September record. House results have no machine check. Sections below run from the strongest check to the weakest. The full page is the [README](https://github.com/manymoats/cleankpf/blob/main/README.md); the licence is MIT.
+[Expected values and evidence index](https://github.com/manymoats/cleankpf/blob/main/audit-manifest.json) · [Public checker](https://github.com/manymoats/cleankpf/blob/main/verify-public-record.mjs) · `node verify-public-record.mjs` in a fresh clone with Node.js v18 or newer and network access. Observed `RESULT: PASS (54 of 54 checks)`. Scope is five organizer feeds, two website responses and the September export. Interactive demos, private measurements, prose and contest entries require separate checks.
 
 ## Outside
 
@@ -11,28 +11,33 @@ Start with the manifest and its checker: `node verify-public-record.mjs` (Node.j
 - [Dense projections (BF16), organizer data](https://openkernelchallenge.dev/api/leaderboard/muse_bf16_proj): 136th of 1,740 teams (top 7.8%); 1.58 times, median team 1.25 times
 - [Routed experts (MoE), organizer data](https://openkernelchallenge.dev/api/leaderboard/muse_moe_w4a16): 189th of 1,422 teams (top 13.3%); 2.40 times, median team 1.91 times
 - [Whole decoder layer, organizer data](https://openkernelchallenge.dev/api/leaderboard/muse_decode_layer): 220th of 1,296 teams (top 17.0%); 2.26 times, median team 1.78 times
-- [Organizer updates](https://openkernelchallenge.dev/updates): the final overall top 100 list does not include this entry; no top-10 place; every team on every board beats the SGLang reference, so rank and the median team are the comparisons that matter; the kernel track carried no prize money
+- [Organizer updates](https://openkernelchallenge.dev/updates) · Per-problem positions on H200 hardware. The entry was faster than the median on each board and outside the final overall top 100 list. The kernel track carried no cash prize.
 
 ## Try
 
-- [Battlegrounds](https://manymoats.com/battlegrounds): two browser tests, a cellular field sent through JSON text against one kept in resident typed arrays, and a 3D Gaussian scene of up to 131,078 points; it measures processing time in the browser only; binary typed arrays are established tools; its energy and water calculator is a scenario model, not measured water saved
-- [Import Repair live demo](https://brennandec.github.io/import-repair/): a check with no model in it converts every price to whole cents or refuses the whole batch; a price of 1.005 dollars is refused with no partial rows kept
+- [Import Repair](https://brennandec.github.io/import-repair/) · Run `base-repair`, then `subcent-refusal`. Two rows pass in the first case. A fractional cent blocks the entire second batch.
+- [Battlegrounds](https://manymoats.com/battlegrounds) · The field comparison completed 180 updates with matching final state after stop and restart. Times vary by device. Energy and water estimates are modeled. The separate lighthouse scene could not fetch its rendering module on 2026-12-26.
 
 ## Rerun
 
-- [verify-public-record.mjs](https://github.com/manymoats/cleankpf/blob/main/verify-public-record.mjs): the checker; expected last line `RESULT: PASS (54 of 54 checks)`
-- [audit-manifest.json](https://github.com/manymoats/cleankpf/blob/main/audit-manifest.json): every result as JSON, each with its own mark; the values the checker compares
-- [Import Repair code](https://github.com/brennandec/import-repair): `node verify-stage.mjs` on a fresh copy prints `ALL 7 FILES VERIFIED (0 secrets detected, clone=pass)`
-
-## Entered
-
-- [README, Entered section](https://github.com/manymoats/cleankpf#entered-contest-entries): every contest entry, thirteen submitted from 2026-10-23 to 2026-12-01, each with its result; none has won; nine have published results (winners, finalists or final standings) with no prize for the entry, one scored it with no ranking found, three had shown no result when last read; rows as their pages read on 2026-12-10
+- [Import Repair release](https://github.com/brennandec/import-repair/releases/tag/v1.0.0) · Use `git clone --branch v1.0.0 --depth 1 https://github.com/brennandec/import-repair` and run `node verify-stage.mjs` from that checkout. Seven release files pass. The default branch adds a domain file and fails the exact inventory.
+- [PayPal sandbox receipts](https://github.com/dogfoodarchitect/paypal-ap-policy-gate) · Run 21 simulation tests and compare five signed sandbox runs in the [guide](https://github.com/manymoats/cleankpf#check-it-yourself). The $680.00 duplicate changed from paid to refused after case normalization. The $1,800.00 split payment changed from paid to held after a daily supplier check. Of 35 proposals scored outside policy in run four, 32 were refused and two held. A $510.00 payment went to the wrong open invoice. Missing emails account for 15 attack refusals and two legitimate refusals. A scripted approver tested releasing a hold and refusing a repeat in run five. The multi-invoice case remains open.
 
 ## Recount
 
-- [September loop record](https://github.com/manymoats/cleankpf/blob/main/hackathon/loop-record-2026-09.public.jsonl): 656 posts covering 652 of 722 loop numbers; 164 posts give a suite count with at least one failing test; each row's SHA-256 matches its own text, which shows only that the file agrees with itself, not that the rows date from September
-- [Record guide](https://github.com/manymoats/cleankpf/blob/main/hackathon/README.md): how to check each file in the hackathon folder
+- [September export](https://github.com/manymoats/cleankpf/blob/main/hackathon/loop-record-2026-09.public.jsonl) · 35 h 12 min 23 s elapsed over 656 posts covering 652 of 722 loop numbers. Four duplicate numbers and 70 gaps in the export. The hashes date to export. The original code and tests are private.
+- [Recovery and recount](https://github.com/manymoats/cleankpf#recount-the-september-autonomous-run) · Of 164 posts reporting failing counts, 156 cover a single stretch. The agent reported a broken import at loop 685, a rebuild and corrected mesh orientation, then 62/62 tests by loop 699 after 86 min 16 s. The final 24 posts report 62/62.
+- [October ledgers](https://github.com/manymoats/cleankpf/blob/main/hackathon/README.md) · Four runs, 25 acceptances and seven refusals. Three runs used prewritten proposals. The local-model run records three acceptances and three refusals.
+
+- [Memory measurements](https://github.com/manymoats/cleankpf#recount-the-september-autonomous-run) · The four workloads range from 0.61% to 67.52% fewer bytes for packed data. Sum the stored medians to reproduce the byte-weighted 52.82% reduction. The benchmark code is private.
+
+## Entered
+
+- [Contest record](https://github.com/manymoats/cleankpf#entered-contest-entries) · Includes the ARC hidden score of zero, the comparison submission behind the Gemma team rank, the PayPal and Doorstep results and Fleet Proof’s 18 of 50 items with a patch passing a recorded probe. The experiments are self-reported.
+- [Self-Scores Fail](https://www.kaggle.com/competitions/gemma-4-developer-agent-paper/writeups/new-writeup-1794237163374) · 380 recorded answers, 90 failures. The model gave full marks to all 84 failures with a numeric score. Six failures lacked a score.
 
 ## House
 
-- [README, House and Scale sections](https://github.com/manymoats/cleankpf#house-rests-on-the-authors-word): rests on the author's word alone; the Meta Global AI Developer Hackathon and FlagOS entries, the ARC-AGI-2 solver's own check (it scored zero on the hidden tasks), program credits, an NVIDIA Inception membership and one program refusal, counts at private commit 2766acb5b7d8, a 24-hour count of 360,000 of 360,000 messages from 2026-11-28T00:00Z with 359,998 inside that day, and Resident State, a local runtime built and not yet released
+- [Supplemental archive](https://github.com/manymoats/cleankpf/blob/main/hackathon/README.md#bounds) · Session notes for Muse Spark through Muse Code cover 51 h 34 min 49 s including earlier review work. Four additional messages include the first iteration, extending combined coverage to 653 distinct numbers, leaving 69 gaps. The session transcript is unavailable. Elapsed time includes interruptions.
+- [Private checks](https://github.com/manymoats/cleankpf#house-rests-on-the-authors-word) · Three missing receipt rows remain explicitly acknowledged. An additional gap trips the regression test. The messaging log holds 360,000 distinct messages and one duplicate. Two arrived outside the target day.
+- [Scale](https://github.com/manymoats/cleankpf#scale-house-last-of-the-claims-on-purpose) · 163,200 paths on 2026-12-26. Of 5,323,330 code lines, 2,940,767 are inside run records. The stated December range contains 13,086 first-parent commits, including 12,994 automatic commits. Of those, 4,108 saved outside changes without testing them.
