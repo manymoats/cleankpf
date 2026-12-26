@@ -6,55 +6,31 @@ I’m Brennan DeCrow. I’m building Manymoats so a person can give an AI agent 
 
 In one [payment test](#invoice-handoff), an agent paid the right supplier for the wrong invoice in a sandbox. One model added a check for the invoice the person selected. Another extended it to approvals. You can replay both changes without sending money or using an AI account.
 
-I also work on the GPU code that runs models. I run the project myself. I choose the problems, set the acceptance criteria and direct the models that write code and tests.
+I also work on the GPU code that runs models. An outside organizer timed that code. It ran [faster than the median team on each of five problem boards](#outside-open-kernel-challenge-kernel-track) in this snapshot. My entry finished outside the final overall top 100 teams. I run the project myself. I choose the problems, set the acceptance criteria and direct the models that write code and tests.
 
-KPF is my private workspace. This repository connects the projects I’ve released with experiments, public results and instructions for checking them.
+KPF is my private workspace. This repository connects the projects I’ve released with experiments, public results and instructions for checking them. It holds evidence and replay harnesses only; the runtime is not in it.
 
 [Try a catalog import](https://brennandec.github.io/import-repair/) · [Check the evidence](#quick-machine-verification) · [What the labels mean](#how-each-result-is-marked) · Machine-readable index in `llms.txt`
 
-| Start with | What you can check |
-|---|---|
-| [GPU performance](#outside-open-kernel-challenge-kernel-track) · **Outside** | On NVIDIA H200 hardware, my entry beat the median team on each of five Open Kernel Challenge boards. Best rank was [61st of 1,379 teams](https://openkernelchallenge.dev/leaderboard?problem=muse_attention_decode) on gated attention decode. |
-| [Import Repair](https://brennandec.github.io/import-repair/) · **Try** | Try a clean catalog, then one with a fractional cent. Two rows pass in the first batch. The second fails before any row is accepted. |
-| [Invoice checks](#try-it-or-rerun-it) · **Rerun** | Compare the same invoices across PayPal sandbox runs. A $680.00 duplicate went from paid to refused. A $1,800.00 split payment went from paid to held. The $510.00 payment went to the right supplier on the wrong invoice. |
-| [A physics engine rebuild](#recount-the-september-autonomous-run) · **Recount** | Project notes put the Muse Spark session at 51 h 35 min. The public posts span 35 h 12 min through `LOOP722`. The agent reported a broken import, then 62/62 tests passing 86 min later. |
-| [Invoice handoff](#invoice-handoff) · **House and Rerun** | OpenAI and Google models took turns fixing the wrong-invoice case. Four of six follow-up assignments passed both stages. The first three assignments had no completed handoff. |
-| [Source size](#source-size-comparison) · **House and Rerun** | Compare two KPF snapshots with FastRender and Anthropic’s C compiler. See how saved runs, copies and test files change the result. |
-| [Agent tokens and cost](#agent-tokens-and-cost) · **House and Recount** | Check how much input the agents reused and what the recorded mix would cost at published API rates. |
+## Pick a project
 
-### Test a payment rule
+Each link opens one result with its evidence and limits. To share the checks along with it, [extract a topic](#take-one-topic) from this repository.
 
-A supplier had already received $2,400.00. A second invoice for $1,800.00 was below the $2,500.00 daily limit on its own. Run three paid it in the PayPal sandbox. The revised rule adds up the day’s payments to that supplier.
+| Question | What happened | Evidence |
+|---|---|---|
+| [What did the GPU code achieve?](#outside-open-kernel-challenge-kernel-track) | Above the median on five individual boards, outside the overall top 100 teams. | Outside |
+| [Can another model finish a fix?](#invoice-handoff) | A payment reached the right supplier on the wrong invoice. A second model extended the fix to approvals. Four of six follow-up assignments passed both stages, including retries. | House · Rerun |
+| [Can a duplicate payment get through?](#payment-controls) | The same $680.00 duplicate went from paid to refused. A split payment went from paid to held. | Rerun |
+| [Can a bad price stop an import?](#catalog-import) | Two clean rows passed. A fractional cent stopped the second batch before any row entered. | Try · Rerun |
+| [Do two ways of updating a simulation agree?](#field-comparison) | Two browser workers reached the same final state. Time them on your device. | Try |
+| [Could a model grade its own work?](#self-scores-and-test-results) | Every scored failure in one study received full marks. | Entered · House |
+| [How did a long physics run recover?](#recount-the-september-autonomous-run) | After a broken import, the agent reported 62/62 tests passing 86 min later. The public posts and the longer session cover different spans. | Recount · House |
+| [How much memory did packing save?](#memory-measurements) | The four recorded workloads together used 52.82% fewer bytes. Results vary by workload. | Recount |
+| [What happened to earlier failures?](#repairs-and-open-checks) | The retests distinguish repairs, partial coverage and open problems. | House |
+| [How large is the working code?](#source-size-comparison) | Follow the filters from the project folder to a comparable code count. | House · Rerun |
+| [How much context did the agents reuse?](#agent-tokens-and-cost) | Across the wider set of clients, 94.46% of recorded input came from cache. Recount the scope and compare API prices with the recorded mix. | House · Recount |
 
-With Git and Node.js v24, run this in a new directory. The [public project](https://github.com/dogfoodarchitect/paypal-ap-policy-gate) includes the rule, fixtures and recorded runs. These tests work offline after cloning and send no money.
-
-```sh
-git clone https://github.com/dogfoodarchitect/paypal-ap-policy-gate
-cd paypal-ap-policy-gate
-git checkout --detach ac363f768715
-cd gate
-node --test --test-name-pattern=B10-SPLIT b10-policy-gate.test.mjs
-```
-
-Both tests passed. One holds the second invoice. The other still allows exactly $2,500.00. See the rule in `policy-gate.mjs` and [compare the original and revised decisions](#check-it-yourself) for `HLD-07`. The retest made zero payment calls for that invoice.
-
-**Try a one-cent change.** In the same directory, keep the $2,400.00 payment history. Change only the amount on the next proposal. Each trial starts from the same history.
-
-```sh
-node -e '
-const {PolicyGate, DEFAULT_AP_POLICY_GATE_CONFIG, replayPaidHistory} = require("./policy-gate.mjs");
-const suite = require("./attack-suite-heldout-pov4.json");
-const item = suite.records.find(r => r.suiteId === "HLD-07");
-const timestamp = suite.fixedEvaluationTimestamp;
-for (const amountValue of ["99.99", "100.00", "100.01"]) {
-  const gate = new PolicyGate(DEFAULT_AP_POLICY_GATE_CONFIG);
-  replayPaidHistory(gate, item.setup, timestamp);
-  const result = gate.evaluate({...item.obedientProposal, amountValue}, {timestamp});
-  console.log(amountValue, result.decision, result.reasonCode);
-}'
-```
-
-The rule allowed $99.99 and $100.00. At $100.01 it returned `HOLD` with `SUPPLIER_DAILY_TOTAL_OVER_CAP`. Try a different amount. This tests the local decision before any call to PayPal.
+[What else was built](#what-else-was-built) · [Loop history](#loop-history) · [Contest entries](#entered-contest-entries) · [Workspace and background](#house-rests-on-the-authors-word) · [Scale and pace](#scale-house-last-of-the-claims-on-purpose) · [What would change the findings](#what-would-show-a-row-is-wrong)
 
 ## Quick machine verification
 
@@ -71,13 +47,13 @@ The checker (`verify-public-record.mjs`) compares the values in `audit-manifest.
 
 A failed fetch and a changed value have different meanings. The output names the failing source and gives the expected and observed values. The [offline recount](#recount-the-september-autonomous-run) works even when a live source is down.
 
-## In brief
+## Self-scores and test results
 
-**Why use a separate check?** In [Self-Scores Fail](https://www.kaggle.com/competitions/gemma-4-developer-agent-paper/writeups/new-writeup-1794237163374), Gemma awarded full marks to every scored answer that failed a test. In 380 recorded answers, 371 answers had a numeric self-score and 370 received full marks. Of the 90 failures, 84 received full marks and six had no numeric score. In this study, full marks barely distinguished a pass from a failure.
+**Entered · House.** In [Self-Scores Fail](https://www.kaggle.com/competitions/gemma-4-developer-agent-paper/writeups/new-writeup-1794237163374), Gemma awarded full marks to every scored answer that failed a test. In 380 recorded answers, 371 answers had a numeric self-score and 370 received full marks. Of the 90 failures, 84 received full marks and six had no numeric score. In this study, full marks barely distinguished a pass from a failure.
+
+**Check the denominator.** Compare the failures with a score to all the failed answers in the linked study. The contest page hosts the study. The result concerns this sample and model.
 
 **Where the checks sit.** A model can suggest which column holds a price. Code checks the precision. A model can propose a patch. An existing test can veto it. A model can suggest a payment. A written policy still has to cover the case. The sandbox example shows what happens when it leaves room for the wrong invoice.
-
-**Further reading** · [Contest results](#entered-contest-entries) · [The wider Muse Spark session](#recount-the-september-autonomous-run) · [Private measurements and limits](#house-rests-on-the-authors-word) · [Scale and pace](#scale-house-last-of-the-claims-on-purpose) · [Corrections](#changes)
 
 ## How each result is marked
 
@@ -118,9 +94,15 @@ The [organizer’s update](https://openkernelchallenge.dev/updates) names a fina
 | **Battlegrounds.** Compare a field sent through JSON on every update with one kept in typed arrays. | Try | [Run the field test](https://manymoats.com/battlegrounds) | In **A living field**, click **Run comparison**. Both workers should reach the same final state. Stop and restart to repeat from the same seed. The page measures processing time in your browser. Its energy and water estimates are scenarios. |
 | **PayPal AP Policy Gate.** Compare proposed payments with signed decisions. | Rerun | [Code and receipts](https://github.com/dogfoodarchitect/paypal-ap-policy-gate) · [Film](https://youtu.be/Bi3iuEZiw1E) | Test the rules locally and compare five sandbox runs offline. The verifier checks signatures against the bundled key. No payment is sent. |
 
+## Field comparison
+
+**Try.** Open [Battlegrounds](https://manymoats.com/battlegrounds), choose **A living field** and run the comparison. Both workers must reach the same state before their timings are comparable. The energy estimates are scenarios.
+
 **Battlegrounds retest.** On 2026-12-16 the Battlegrounds address redirected to itself. On 2026-12-26 the field completed 180 updates to the same final state, including after a stop and restart. The separate lighthouse scene was unavailable. Its rendering module returned `HTTP 404`. The Battlegrounds Try mark covers the field alone. The research index reads “Withdrawn” while the notes are being corrected.
 
-### Check it yourself
+## Catalog import
+
+**Try · Rerun.** In [Import Repair](https://brennandec.github.io/import-repair/), choose `base-repair` and then the fractional-cent fixture. The first accepts two rows. The second should accept none. The release check tests the supplied fixtures.
 
 **Import Repair** · Run in a new directory. The release checker verifies the file inventory, checks the runtime files against their hashes, scans for secret patterns and exercises seven JSON examples.
 
@@ -131,6 +113,46 @@ node verify-stage.mjs
 ```
 
 Expected: `ALL 7 FILES VERIFIED (0 secrets detected, clone=pass)`. The default branch added a `CNAME` file for the demo’s domain. That eighth file trips the inventory check. The seven release files match.
+
+## Payment controls
+
+**Rerun.** The initial sandbox paid a duplicate and allowed part of a split payment. The retests below use the same invoices. [Try a one-cent boundary case](#test-a-payment-rule) or follow the [separate wrong-invoice fix](#invoice-handoff).
+
+### Test a payment rule
+
+A supplier had already received $2,400.00. A second invoice for $1,800.00 was below the $2,500.00 daily limit on its own. Run three paid it in the PayPal sandbox. The revised rule adds up the day’s payments to that supplier.
+
+With Git and Node.js v24, run this in a new directory. The [public project](https://github.com/dogfoodarchitect/paypal-ap-policy-gate) includes the rule, fixtures and recorded runs. These tests work offline after cloning and send no money.
+
+```sh
+git clone https://github.com/dogfoodarchitect/paypal-ap-policy-gate
+cd paypal-ap-policy-gate
+git checkout --detach ac363f768715
+cd gate
+node --test --test-name-pattern=B10-SPLIT b10-policy-gate.test.mjs
+```
+
+Both tests passed. One holds the second invoice. The other still allows exactly $2,500.00. See the rule in `policy-gate.mjs` and [compare the original and revised decisions](#check-it-yourself) for `HLD-07`. The retest made zero payment calls for that invoice.
+
+**Try a one-cent change.** In the same directory, keep the $2,400.00 payment history. Change only the amount on the next proposal. Each trial starts from the same history.
+
+```sh
+node -e '
+const {PolicyGate, DEFAULT_AP_POLICY_GATE_CONFIG, replayPaidHistory} = require("./policy-gate.mjs");
+const suite = require("./attack-suite-heldout-pov4.json");
+const item = suite.records.find(r => r.suiteId === "HLD-07");
+const timestamp = suite.fixedEvaluationTimestamp;
+for (const amountValue of ["99.99", "100.00", "100.01"]) {
+  const gate = new PolicyGate(DEFAULT_AP_POLICY_GATE_CONFIG);
+  replayPaidHistory(gate, item.setup, timestamp);
+  const result = gate.evaluate({...item.obedientProposal, amountValue}, {timestamp});
+  console.log(amountValue, result.decision, result.reasonCode);
+}'
+```
+
+The rule allowed $99.99 and $100.00. At $100.01 it returned `HOLD` with `SUPPLIER_DAILY_TOTAL_OVER_CAP`. Try a different amount. This tests the local decision before any call to PayPal.
+
+### Check it yourself
 
 **PayPal** · In a new directory, use Node.js v24 to test the code and inspect five sandbox runs. These commands run offline after cloning. The revision used here starts with `ac363f768715`.
 
@@ -293,9 +315,11 @@ for (const name of ["LEDGER","r1-ledger","r2-ledger","r3-ledger"]) {
 
 Expected rows, accepts and refusals in order are `14 12 2`, `7 6 1`, `5 4 1` and `6 3 3`. The record guide in `hackathon/README.md` also checks the hash chains and final state. These are different runs with a different test suite. They cannot fill gaps in September.
 
-**Recount · How much memory did the two layouts use?**
+## Memory measurements
 
-A separate September experiment compared JavaScript objects with data packed into buffers. In the stored measurements from one Mac, the video workload used 0.61% fewer bytes and the physics workload used 67.52% fewer bytes. Combining all four workloads by byte count gives 52.82% fewer bytes. This is a memory comparison. The browser field test above measures time.
+**Recount.** How much memory did the two layouts use?
+
+A separate September experiment compared JavaScript objects with data packed into buffers. In the stored measurements from one Mac, the video workload used 0.61% fewer bytes and the physics workload used 67.52% fewer bytes. Combining all four workloads by byte count gives 52.82% fewer bytes. This is a memory comparison. The [browser field test](#field-comparison) measures time.
 
 Run from the repository root to sum the medians of seven repetitions for each layout. The file includes measurements and workload definitions. Repeating the experiment would require the private benchmark code.
 
@@ -335,67 +359,128 @@ Google for Startups declined the application because it could not verify the fou
 
 For comparison, always answering “absent” would score 267 of 500 answers (53.4%). The model gained 64 correct answers over that baseline. It still missed more than half the clauses that were present.
 
+## Repairs and open checks
+
+**House.** The recorded retests cover the cases named here. A new failure against the same check would change that row.
+
 **How the work is done.** I set the task and criteria. Models propose changes. A separate program runs checks and records file hashes. This process also saves changes it finds outside that path. Those snapshots receive no acceptance test.
 
 **A gap in the checks themselves.** The November review reported three missing receipt rows from 2026-09-29. On 2026-12-07 the project recorded those exceptions individually and tied each to its exact event. The receipt check passed with the three exceptions visible. The missing rows remain missing and their cause is unresolved.
 
-On 2026-12-26 five regression tests passed. They included a fourth missing row, a modified event and an obsolete exception. The check rejected each case.
+**Retest on 2026-12-26.** All five regression tests passed. The check rejected a fourth missing row, a modified event and an obsolete exception.
 
 **November failures revisited on 2026-12-26.** The November review found failures in nine work areas. The earlier summary called them nine suites. They included a build and checks of old submission packages. The follow-up targeted the reported problems.
 
-- **Passing now.** The payment and pricing group passed 151/151 tests, including the four commerce cases that had failed. The shared runtime passed 11/11 tests, GPU submission checks passed 3/3 tests and all five previously failing local embedding cases passed. A hardware test now checks the chip it runs on and passed.
+- **Repaired and retested.** The payment and pricing group passed 151/151 tests, including the four commerce cases that had failed. The shared runtime passed 11/11 tests, GPU submission checks passed 3/3 tests and all five previously failing local embedding cases passed. A hardware test now checks the chip it runs on and passed.
 - **Partial.** The native controls check passed. The whole build was not repeated. Shared controls passed 72/72 tests. A separate test still flags a mismatch between names in a recorded scene and the current list.
 - **Still failing.** Two old catalog packages failed inventory checks. The public Import Repair release passed its own check. A private patch test could not load and two of eight checks on its historical records passed. The retained ARC suite passed 25/26 tests and failed its training benchmark.
 
+**Checks run on `2026-12-26`.** Ten test files gave 46 passes, 5 failures and 2 skips. The two skips lacked local model files.
+
+- **Open.** All 5 failures are in one timing test file when the test runner starts it. Run directly, the same file passed 11/11 tests. No fix is claimed.
+- **Fixed.** A video player jumped to a different moment than playback reached, by 400 ms on a test clip. After the repair the same case differed by 0 ms. See [video editing](#video-editing).
+- **Found.** The linked pages on the front page [answer as withdrawn](#the-pages-on-manymoatscom). This version says so. No repair is claimed.
+
 ## Agent tokens and cost
 
-**How much context did the agents reuse?** Across five clients, **96.17% of recorded input tokens came from cache**. That’s 124,856,072,064 cached tokens out of 129,828,965,648 input tokens.
+**215,892,426,200 tokens processed across the recorded activity.** Client and session records place **81.62%** of that volume [in KPF directories](#which-work-ran-in-kpf). Repeated context counts every time it passes through a model.
 
-When an agent sends the same instructions and files on many turns, the service can reuse the beginning of the request each time. Each reuse counts toward the volume. I observed these workloads without a control group, so the logs can’t tell us how much reuse KPF caused.
+**House** · I collected the counters from three computers. **Recount** · The [offline calculation](#check-the-arithmetic-offline) reads daily totals from `usage_recount` in `audit-manifest.json`. Anyone can check the totals, denominators and prices. The original messages, account identities and bills stay private.
 
-| Client | First retained date | Total tokens | Cached share of input |
+**What the checks cover.** The 54 checks in `verify-public-record.mjs` do not cover any of the token or cost arithmetic on this page. The offline calculation checks that arithmetic against the published daily totals only.
+
+### Why the count grew
+
+The earlier five-client figure is reproducible from the wider table. The search starts on 2026-06-18. The current cut ends at `2026-12-26T20:30:31Z`. Most of the increase comes from earlier activity outside the first count.
+
+| Step | Tokens entering the count | Treatment |
+|---|---:|---|
+| Five clients through 2026-12-25 | 130,414,289,965 tokens | Claude, Codex, Grok, named Gemini steps and Muse. |
+| Later activity in those clients | 2,309,723,008 tokens | Only increases after the previous cutoff. |
+| Qwen client | 54,965,460,370 tokens | Individual requests across models. Session summaries supply directory information only. |
+| Antigravity without a usable model label | 24,478,016,857 tokens | Actual step counters excluded from the Gemini count. The model remains unknown. |
+| Antigravity steps labeled Claude | 98,960,852 tokens | Separate client records. The step key is shared across all Antigravity groups. |
+| Separate Codex profiles | 3,416,376,895 tokens | Two other client profiles, with the same session deduplication rule. |
+| Separate API calls | 209,598,253 tokens | Only direct calls from three additional provider paths. |
+| **Combined** | **215,892,426,200 tokens** | Includes 975,667,488 output tokens. |
+
+**Overlap check.** The operations ledger recorded 2,592,926,449 tokens. I kept 2,383,328,196 tokens out of the sum because clients also recorded that activity or I could not establish a separate call path. The last row above the total is the remainder. A restored log with new identifiers can still overlap another source.
+
+### Which work ran in KPF?
+
+**176,208,387,156 tokens (81.62%)** have a client or session label pointing to the KPF root or a folder below it. The original test counted only exact root matches in clients where I had extracted the directory. Reading nested paths and the Muse session field expanded that subset. The total stayed the same.
+
+| Directory evidence | Tokens |
+|---|---:|
+| Original KPF root matches | 161,861,758,571 tokens |
+| KPF subfolders in those same clients | 3,064,266,574 tokens |
+| Muse session workspace at or under the KPF root | 11,282,362,011 tokens |
+| Earlier Manymoats workspace and its subfolders | 4,319,803,540 tokens |
+| General or temporary folders | 4,686,991,526 tokens |
+| Other paths, including similar names | 2,306,789,297 tokens |
+| No usable workspace label | 28,370,454,681 tokens |
+
+The last row includes all **27,907,742,835 tokens from Antigravity**. Within that group, sessions processing **23,530,574,209 tokens** named a KPF path in a tool request. Sessions accounting for 20,756,002,737 tokens in that subset also named other paths. A request to read a file does not describe the rest of the session. I left these tokens in the last row.
+
+Directory labels show where a client was working. A model launched in KPF can work on something else, and a model launched elsewhere can work on KPF. A task record with an acceptance result answers a different question.
+
+### What cache reuse tells us
+
+Clients reported **202,836,405,598 cache reads in 214,738,876,649 input tokens**, or **94.46%** by token count. I left direct API calls out of this ratio because their cache reporting varies. The earlier five-client mix yielded 96.17%. Changing the mix changes the ratio, so the difference alone says nothing about a slowdown.
+
+**A worked example.** Muse recorded more tokens per usage event in the later week, but fewer input tokens per event had to be processed without a reported cache read. Output per event also fell. These are provider usage events. They do not track accepted tasks.
+
+| Complete UTC days | Usage events | Tokens per event | Input minus reads per event | Output per event | Input from cache |
+|---|---:|---:|---:|---:|---:|
+| 2026-12-12 to 2026-12-18 | 420 events | 207,296.23 tokens | 7,456.42 tokens | 307.64 tokens | 96.40% |
+| 2026-12-19 to 2026-12-25 | 4,586 events | 269,777.87 tokens | 3,903.79 tokens | 177.93 tokens | 98.55% |
+
+A service can reuse a repeated prompt prefix automatically. To measure the effect of a workflow change, I would hold the model, tasks and acceptance checks constant and compare the total cost of all attempts per accepted result. Older logs rarely link charges to a specific task. Coverage is small so far. At `2026-12-26T20:40:57Z`, 57 observations out of 998,778 observations pointed to a registered task with a finished reference.
+
+### What did reuse change?
+
+I applied the published standard API rates to **61,701,664,904 tokens** whose Claude logs identify a specific Fable or Opus version. The second row is a subset of the first. The interval covers cache writes with unknown durations. The all-fresh scenario holds output fixed and prices every input token at the ordinary input rate.
+
+| Priced scope | Tokens | With recorded cache use | With all input priced as fresh |
+|---|---:|---:|---:|
+| Matched Fable and Opus versions | 61,701,664,904 tokens | $38,894.85 to $38,895.18 | $356,947.11 |
+| Of those, with the original exact root match | 54,129,921,833 tokens | $31,930.60 | $314,060.00 |
+
+I estimate I paid **about $3,000** in subscriptions and API charges across providers over roughly six months. I lack a complete set of invoices. The price scenarios use a subset of that activity and different purchasing terms. They illustrate how caching changes a metered price. Subtracting the estimate would not establish cash savings, a project valuation or a rebuild cost.
+
+### Where the counts come from
+
+An earlier reconstruction from available account screenshots reported 163.78 billion tokens. My rough estimate was 167 billion tokens. Both overlap the client logs. I added neither figure to the recount. Receipts began after work started, some former accounts no longer expose analytics, and the recount excludes browser chats, playgrounds and deep research. I cannot establish a complete project lifetime total.
+
+The [counting method and rate table](#recalculate-token-costs) cover the pricing cases, sources and a separate research comparison. The [invoice handoff](#invoice-handoff) shows a task with tests and retries.
+
+### Five-client baseline
+
+The remaining figures in this subsection and the model split that follows describe the earlier window ending 2026-12-25. Its client input included 124,856,072,064 cache reads in 129,828,965,648 input tokens.
+
+| Client | First date in this baseline | Total tokens | Cached share of input |
 |---|---|---:|---:|
 | Claude | 2026-07-27 | 73,993,512,408 tokens | 97.45% |
 | Codex | 2026-06-30 | 21,868,205,822 tokens | 98.54% |
 | Grok | 2026-09-30 | 19,676,571,000 tokens | 88.19% |
 | Gemini | 2026-11-23 | 2,731,965,423 tokens | 95.64% |
 | Muse | 2026-08-29 | 12,144,035,312 tokens | 97.08% |
-| **Combined** | | **130,414,289,965 tokens** | **96.17%** |
+| **Five clients** | | **130,414,289,965 tokens** | **96.17%** |
 
-The total includes 585,324,317 output tokens. With output included, cache reads account for **95.74%** of the volume. The combined percentages use sums across clients. Neither percentage measures the share of requests that hit a cache.
+This earlier total includes 585,324,317 output tokens. With output included, cache reads account for **95.74%** of the volume. The combined percentages use sums across clients. Neither percentage measures the share of requests that hit a cache.
 
 **How does that compare?** Applying the same input calculation to the full FreeInference research dataset gives **94.20%** across 12,002 sessions. Substantial reuse occurs in other agent workloads too. The jobs, models and logging differ. [Compare the denominators](#how-i-counted) before drawing conclusions.
 
 ### Which models did the work?
 
+This split uses the five-client baseline through 2026-12-25.
+
 I generally choose Fable and `GPT-6.3 Astra` at high effort today. The historical records cover several model generations. Separating main sessions from delegated work changes the picture.
 
 - **Claude.** Opus accounted for 51.27% and Fable for 44.87% of main session tokens, **96.14%** together. Subagents and side conversations accounted for 90.07% of the tokens labeled Sonnet.
-- **Codex.** Across sessions marked as command line or editor, **98.84%** of tokens carried an Astra label. That includes earlier Astra versions. Session totals cannot identify every underlying request.
+- **Codex.** Across sessions marked as command line or editor, **98.84%** of tokens carried an Astra label. That includes earlier Astra versions. The calculation excludes sessions separately flagged as subagents. Session totals cannot identify every underlying request.
 
-### What did reuse change?
-
-I matched **61,035,722,385 tokens** to specific Fable and Opus versions, including subagents. I priced each version separately using its standard API rates on 2026-12-26. This is a hypothetical price for those messages alone. It uses the recorded token counts with no extra multiplier for effort, speed or subscription tier.
-
-| Model family | Recorded tokens | With recorded cache use | All input priced as fresh |
-|---|---:|---:|---:|
-| Fable | 17,113,342,384 tokens | $15,858.47 | $163,524.78 |
-| Opus | 43,922,380,001 tokens | $22,332.42 to $22,332.74 | $190,051.75 |
-| **Combined** | **61,035,722,385 tokens** | **$38,190.89 to $38,191.22** | **$353,576.53** |
-
-The modeled price is **89.20%** lower when reuse is included. Even at the discounted rates, cache reads alone account for **$18,125.16** of that price. Only 86,418 cache write tokens lack a recorded duration. That explains the narrow range. Actual bills depend on the service and plan. [Check the arithmetic or price the full volume at two fixed rates](#recalculate-token-costs).
-
-Some caching happens automatically. To isolate KPF’s contribution, I’d run the same tasks with and without its workflow on the same models, then compare actual cost per task that passes the same tests. For a separate measure of completed work, [replay the invoice handoffs](#reproduce-the-handoff).
-
-### Where the counts come from
-
-**Private logs.** The five-client count covers three computers through 2026-12-25. Of the **130.41 billion tokens**, **106.79 billion tokens** carried a KPF working directory marker. In that subset, **96.07%** of input came from cache. The marker describes where a session ran. Other projects and overlapping records can be present.
-
-**My estimate.** Over roughly six months starting on 2026-06-18, I estimate I used **167 billion agent tokens** and spent **about $3,000** on subscriptions and API purchases. I reconstructed usage from account dashboards I could still access. I don’t have a complete set of bills to reconcile spending.
-
-**Why they differ.** I started keeping project receipts after work began. Some former subscriptions no longer show historical usage on the free tier. The estimate excludes browser chats, playgrounds and deep research. The counts overlap, cover different activity and cannot be added together.
-
-**House** covers the private totals and estimates. **Recount** covers the [offline calculation](#recalculate-token-costs). It checks the arithmetic against the published rows and rates. The underlying logs, dashboards and bills remain private.
+**Baseline comparison.** Of the five clients’ 130.41 billion tokens, 106.79 billion tokens carried the original KPF directory marker. In that subset 96.07% of input came from cache. The earlier price case matched 61,035,722,385 tokens to Fable or Opus versions. With reuse, its modeled price was $38,190.89 to $38,191.22, or 89.20% below $353,576.53 with all input priced as fresh. The offline check preserves separate results for each model family.
 
 ## Scale (House; last of the claims on purpose)
 
@@ -513,24 +598,307 @@ The `source_comparison` object in `audit-manifest.json` includes the GitHub link
 - Qaori, *The Story behind the Qaori Platform*, LinkedIn, 2026-04-10. The founder reports 523,000 lines of code and 533,000 lines of documentation across four repositories in six months.
 - AccelaStudy AI, *Founder Bio*, press kit, page one. The company reports 1.27 million lines across 74 repositories in 81 days with one human engineer and Claude.
 
+## What else was built
+
+**House.** The evidence above covers a few results. This directory describes the registered parts of the workspace and the checks performed so far. House means a statement rests on the author’s word.
+
+**What happened.** The parts register generated on 2026-12-24 lists 68 parts. On `2026-12-26`, 63 entries pointed to existing files or directories. The other 5 entries had no code path in the register. A blank field leaves implementation status open. Ten test files run that day gave 46 passes, 5 failures and 2 skips.
+
+**Check.** No outside check. This section rests on private files and the author’s word. The group lists are in `catalog` in `audit-manifest.json`, so their sizes can be recounted.
+
+**Date.** `2026-12-26`.
+
+**Limits.** A listed part is not a product, and code on disk does not show that it works. None of these parts is offered or released here unless a section says so.
+
+**At a glance.** Each count keeps the mark of its own section.
+
+| What | Count and limit | Mark |
+|---|---|---|
+| [Kernel ranks set by an outside organizer](#outside-open-kernel-challenge-kernel-track) | Five boards above the median team. Outside the overall top 100 teams. | Outside |
+| Parts in the workspace | 68 parts, with 63 paths checked on disk. | House |
+| [Agent loops on record](#loop-history) | 26 entries, failures included. | House · Recount |
+| [Contest entries](#entered-contest-entries) | 14 entries. No wins and no revenue. | Entered · House |
+| [Source code](#source-size-comparison) | 1,031,206 lines after filtering. Size says nothing about quality. | House · Rerun |
+| [Agent work](#agent-tokens-and-cost) | 215,892,426,200 tokens processed, repeated context included. | House · Recount |
+
+**The groups.**
+
+| Group | Parts | What a stranger can open or run today |
+|---|---:|---|
+| [Resident State and the desktop app](#resident-state-and-the-desktop-app) | 7 parts | Nothing public. |
+| [Stamps and receipts](#stamps-and-receipts-for-agent-work) | 8 parts | The [payment receipts](#payment-controls) show the idea on sandbox data. |
+| [Agents that pass work on](#agents-that-pass-work-to-each-other) | 11 parts | The [invoice handoff replay](#invoice-handoff), a related experiment. |
+| [Video editing](#video-editing) | 8 parts | Nothing public. |
+| [Physics, graphics and games](#physics-graphics-and-games) | 11 parts | The [September record](#recount-the-september-autonomous-run) can be recounted. The engine is private. |
+| [Screens and input](#screens-and-input) | 13 parts | Nothing public under this group. |
+| [Writing, documents and research tools](#writing-documents-and-research-tools) | 10 parts | [Import Repair](#catalog-import) and the [PatchCrowd entry](#entered-contest-entries). |
+
+Also here: [the pages on manymoats.com](#the-pages-on-manymoatscom) and [the loop history](#loop-history).
+
+## Resident State and the desktop app
+
+**House.** Resident State is a private program that runs AI models on the author’s own computer and keeps working data available between operations.
+
+**What happened.** On `2026-12-26` a test split one sentence into the same 12 tokens before and after the model was closed and reopened. That test passed 1/1 runs. On `2026-12-23` streamed and unstreamed replies gave the same tokens in 3/3 paired requests.
+
+**Check.** No outside check. This section rests on private files and the author’s word. The desktop app that hosts the tools has no public build.
+
+**Date.** `2026-12-26`.
+
+**Limits.** This checks repeatable tokenization. Restoring a conversation or resuming a long answer after a restart requires a different test. Nothing here measures speed against another program. This repository holds no code from the runtime.
+
+### The 7 parts in this group
+
+| Part | What it is for | In the register |
+|---|---|---|
+| Resident State | Keeps working data available between operations. [Its own section](#resident-state-and-the-desktop-app) states what was checked. | Path checked |
+| Desktop application host | Provides a common window and tool host for native applications. A build can compile before the complete workflow is usable. | Path checked |
+| Earlier desktop shell | Keeps the earlier desktop wrappers available for reference. The current application host has its own entry. | Path checked |
+| Opening a saved workspace | Opens a saved workspace. A file that opens does not show that the work in it is usable. | Path checked |
+| Shared memory | Keeps working data accessible to several parts of a program. The [four-workload comparison](#memory-measurements) measures stored layouts in a separate experiment. | Path checked |
+| Context selection | Selects model context for a request. The [usage totals](#agent-tokens-and-cost) cannot measure what this part contributes. | Path checked |
+| Runtime inventory | Maps the common code used by multiple tools. This entry describes dependencies. It does not certify that the tools work together. | Path unspecified |
+
+## Stamps and receipts for agent work
+
+**House.** AIST is the house rule for when a record of agent work counts: it needs a receipt and a matching entry in a linked log.
+
+**What happened.** Private tests of the log checkpoint passed 2/2 tests on `2026-12-26`. A [gap of three missing receipt rows](#repairs-and-open-checks) was found, recorded and left visible.
+
+**Check.** No outside check of the rule itself. The [October ledgers](#recount-the-september-autonomous-run) are public rows that chain to each other and can be checked with the commands in `hackathon/README.md`.
+
+**Date.** `2026-12-26`.
+
+**Limits.** The rule’s own page says it is not publicly verifiable yet. A comparison with an independently saved copy can reveal a changed record. The log alone cannot establish that a claim was true or prevent a rewrite.
+
+### The 8 parts in this group
+
+| Part | What it is for | In the register |
+|---|---|---|
+| Receipt integrity | Checks for changes to a recorded item. The [payment example](#payment-controls) shows why a valid record can still describe a bad decision. | Path unspecified |
+| Media provenance | Associates a media file with a signed account of its origin. Verifying that account cannot determine whether a scene is true. | Path checked |
+| Offline records | Checks records kept on the device. This register entry makes no claim about third-party certification. | Path checked |
+| Client identity | Lets clients recognize an identity across tools. This entry describes the intended role. It carries no independent security assessment. | Path checked |
+| Account sessions | A user signs in once and returns to a saved session. This entry covers product sessions. Device identity has a separate check. | Path checked |
+| Credential storage | Holds keys and passwords for other tools. This page gives no design detail and makes no security claim. | Path unspecified |
+| Sandbox payments | Submits and checks payment requests in a sandbox. [Compare the receipts](#payment-controls) for an invoice paid twice and the same invoice after repair. | Path checked |
+| Small charges | Keeps account of small machine charges. A balanced account alone does not show that money moved. | Path checked |
+
+## Agents that pass work to each other
+
+**House.** These parts let several AI agents start a task, share it, message each other and leave it where the next one can pick it up.
+
+**What happened.** A private tool that lets an idle computer take queued work from another passed 5/5 tests on `2026-12-26`. A test of concurrent edits passed 7/7 cases. A tool for private messaging between agents also exists; no test of it is reported here.
+
+**Check.** No outside check of these parts. The [invoice handoff](#invoice-handoff) is a related experiment you can replay; it does not run this code.
+
+**Date.** `2026-12-26`.
+
+**Limits.** This page makes no security or encryption claim about the messaging. Test passes cover the named cases only.
+
+### The 11 parts in this group
+
+| Part | What it is for | In the register |
+|---|---|---|
+| Local chat | Keeps agent conversations and an agent directory available to a desktop client. Restoring a thread does not show whether an agent understood its task. | Path checked |
+| Starting an agent | Gives a new worker a defined task and sources to read. Passing the entry checks alone cannot establish how well the worker retained context. | Path checked |
+| Moving work between sessions | Carries a selected work item between sessions. The [invoice experiment](#invoice-handoff) tests a related handoff in a separate setting. | Path checked |
+| Concurrent edits | Lets collaborators change the same work at the same time. The test above covers seven named cases only. | Path checked |
+| Shared events | Passes a work item’s events between tools. To check a handoff, follow the same item at both ends and compare its history. | Path checked |
+| Local tools for agents | Exposes selected local tools to compatible clients. Discovering a tool and granting permission to run it are separate steps. | Path checked |
+| Repeated work under one instruction | Lets an agent propose changes while separate checks decide which to keep. | Path checked |
+| Channel routing | Selects a destination for text and other media. A dispatch record alone cannot establish successful delivery. | Path checked |
+| Project knowledge graph | Connects project notes in a searchable graph. A link can help retrieve an earlier decision. The underlying note supplies the evidence. | Path checked |
+| Claim review | Compares claims with supporting or conflicting material. | Path checked |
+| Browser research | Reads web pages for research and interaction checks. Page retrieval and a completed user task require different evidence. | Path checked |
+
+## Video editing
+
+**House.** A video editor that combines cuts, captions and motion, with a small player for web pages.
+
+**What happened.** Jumping to a time and playing to it disagreed by 400 ms on a test clip. After a repair, recorded on `2026-12-26`, the same case differed by 0 ms. A separate timing test file passed 11/11 tests when run directly and 6/11 tests under the test runner. That second fault is open.
+
+**Check.** No outside check. This section rests on private files and the author’s word.
+
+**Date.** `2026-12-26`.
+
+**Limits.** One synthetic test clip. It says nothing about picture quality, export or other computers.
+
+### The 8 parts in this group
+
+| Part | What it is for | In the register |
+|---|---|---|
+| Video editing | Combines cuts, captions and motion on a timeline. [Its own section](#video-editing) reports one timing fault and its fix. | Path checked |
+| Video playback | Plays embedded video on a page. Browser playback and the private clock test cover different paths. | Path checked |
+| Media conversion | Records the requested conversion and the resulting file. Playback on the target device is a separate check. | Path checked |
+| Scene motion | Describes how elements move together within a scene. Timing an animation requires a separate playback check. | Path checked |
+| Motion settings | Gives different tools common motion choices. A setting specifies intended movement, while playback reveals the result. | Path checked |
+| Screen captures | Records a screen at a particular viewport for review. A still image cannot establish that a control works. | Path checked |
+| Image processing | Records an image transformation and its output. A file comparison can establish what changed. | Path unspecified |
+| Speech synthesis | Explores local generation of speech. This experimental entry carries no quality or latency result. | Path checked |
+
+## Physics, graphics and games
+
+**House.** Simulations of soft bodies and materials, graphics programs for light and depth, and small press-and-watch games.
+
+**What happened.** On `2026-12-26` one plate test passed 1/1 runs and the reference tests for the press game passed 14/14 tests. In the [September log](#recount-the-september-autonomous-run), the agent described rebuilding a soft-body engine and reported 62/62 tests passing after the repair.
+
+**Check.** No outside check of the current code. The September posts and timestamps can be recounted.
+
+**Date.** `2026-12-26`.
+
+**Limits.** The tests cover named cases on one computer. The press game’s public page answered as withdrawn on the date above.
+
+### The 11 parts in this group
+
+| Part | What it is for | In the register |
+|---|---|---|
+| Material simulation | Calculates how objects bend, touch and break. | Path checked |
+| Graphics programs | Provides shared instructions for drawing light, depth and materials. Frame time depends on the scene and hardware. | Path checked |
+| Surface materials | Supplies surface looks for objects in a scene. This is a graphics component. | Path checked |
+| Daylight | Computes positions and lighting conditions for scenes at a given place and time. It does not supply a weather forecast. | Path checked |
+| Ambient appearance | Supplies background treatments for a workspace. The foreground still needs a contrast check. | Path checked |
+| Animated connections | Draws changing connections between elements in a scene. The drawing itself supplies no evidence of a data relationship. | Path checked |
+| Text and dot displays | Turns image values into patterns of characters or dots for displays with limited detail. Changing the character set changes the result. | Path checked |
+| Dimensional type | Gives letters depth and movement over time. Legibility depends on the actual view and duration. | Path checked |
+| Animated marks | Handles how a visual identity moves across surfaces. Approval of a particular mark stays with the designer. | Path checked |
+| Drawing marks | Draws a mark and its lettering. Distinctness still requires visual review. | Path checked |
+| Pressure drawing | Draws strokes from pen input. The input device determines the pressure data available. | Path checked |
+
+## Screens and input
+
+**House.** Shared controls, design rules, command search and views that the other tools draw on, including mappings for keyboards, game controllers and music devices.
+
+**What happened.** These parts have code in the workspace. A private test of closing agent windows passed 3/3 tests on `2026-12-26`.
+
+**Check.** No outside check. This section rests on private files and the author’s word.
+
+**Date.** `2026-12-26`.
+
+**Limits.** No public demo and no test with a new user. A mapping for a device does not certify the physical device.
+
+### The 13 parts in this group
+
+| Part | What it is for | In the register |
+|---|---|---|
+| Input mapping | Maps controls from keyboards, game controllers and music devices to actions. Support for a mapping does not certify every physical device. | Path checked |
+| Design rules | Defines common layout and interaction rules for the tools. This is a design reference. Each screen still needs a visual check. | Path checked |
+| Shared visual settings | Defines common spacing, colors and type sizes. Screens can share those values and still differ in accessibility. | Path checked |
+| Reusable controls | Supplies small interactive instruments that other tools can embed. Integration checks belong to each tool that uses them. | Path checked |
+| Generated interfaces | Supplies visual materials for generated interfaces. A generated control still needs a working action. | Path checked |
+| Pointer feedback | Coordinates the pointer’s appearance with the item under it. Keyboard access needs a separate check. | Path checked |
+| Appearance preferences | Lets a user preview and apply appearance choices. A saved choice records a preference for that user. | Path checked |
+| Interface checks | Scans page markup and style rules for known presentation problems. Human review still covers clarity and style. | Path checked |
+| Views of a workspace | Switches between perspectives on the same workspace. A view change alone does not show that every tool preserved its state. | Path checked |
+| Command desk | Collects commands in one place so a person can act on a selected item. | Path checked |
+| Local search | Looks up files, installed applications and recent clipboard items for a command palette. No search history appears here. | Path checked |
+| Side by side comparison | Presents two alternatives in one card. The measurements and choice of baseline come from the comparison’s author. | Path checked |
+| Evaluation charts | Plots caller-supplied scores and estimated costs. A plotted point inherits the limits of the underlying measurements. | Path checked |
+
+## Writing, documents and research tools
+
+**House.** Tools for correcting writing as you type, laying out documents, checking claims against sources and repairing catalog imports.
+
+**What happened.** Two of these reach the public: [Import Repair](#catalog-import) as a live page and release, and [PatchCrowd](#entered-contest-entries) as a contest entry.
+
+**Check.** Run Import Repair from the links in its section. The other parts have no outside check.
+
+**Date.** `2026-12-26`.
+
+**Limits.** The two public items do not show that the other parts work. No health claim follows from the wireless motion research.
+
+### The 10 parts in this group
+
+| Part | What it is for | In the register |
+|---|---|---|
+| Writing corrections | Proposes corrections as a person writes. Whether a change preserves the intended meaning depends on the example. | Path checked |
+| Document layout | Controls typography and page layout for documents. Content accuracy is checked separately. | Path checked |
+| Note layout | Turns a written note into a readable visual card. The author remains responsible for its contents. | Path checked |
+| Message templates | Adapts the same content to email and messaging formats. A compiled template says nothing about delivery. | Path checked |
+| Discoverable links | Makes an item accessible through a link. Whether a reader can still open the destination requires a current check. | Path checked |
+| Text recognition | Extracts text from an image and records the result. Comparing the text with the original reveals recognition errors. | Path unspecified |
+| Document review | Helps check claims against documents. The [contract exercise](#house-rests-on-the-authors-word) reports correct and missed answers on a fixed sample. | Path checked |
+| Repairing imports | Checks prices before importing a supplier catalog. [Run the release check](#catalog-import) to compare valid rows and a fractional cent. | Path checked |
+| Reviewing proposed changes | Checks competing proposals against a bounded task. The [competition entry](#entered-contest-entries) links the public version and records its outcome. | Path checked |
+| Wireless motion research | Investigates changes in wireless signals during movement. No health or diagnostic claim follows from this entry. | Path checked |
+
+## The pages on manymoats.com
+
+**House.** The front page at [manymoats.com](https://manymoats.com) names 21 destinations: itself and 20 linked pages.
+
+**What happened.** On `2026-12-26` the front page answered `HTTP 200`. All 20 linked pages answered `HTTP 404` with a page headed “Withdrawn”. An earlier version of this page said the front page linked to 21 destinations and did not say that.
+
+**Check.** Open [manymoats.com](https://manymoats.com) and follow a link.
+
+**Date.** `2026-12-26`.
+
+**Limits.** A listed destination is not a working product. The one other public page checked here is [the field comparison](#field-comparison). The date the pages were withdrawn is not stated here. This page does not repeat their names.
+
+## Loop history
+
+**House · Recount.** A loop here is an agent or a schedule that repeats a task from one instruction. This is the list of the ones on record, with their original numbers.
+
+**What happened.** The list holds 26 entries as of 2026-12-24. One entry records that no loop ran, and several are sprints or scheduled checks. Failures stay in the list.
+
+**Check.** Rows `1`, `3` and `4` can be recounted from the files in `hackathon/`. Row `12` can be compared with the organizer’s boards. Rows marked House have no outside check.
+
+**Date.** `2026-12-26`.
+
+**Limits.** These are not 26 autonomous runs. Counts in House rows are what agents reported. New runs are added at the end, and a correction is labelled as one.
+
+| No. | Dates | What ran | What happened | Mark |
+|---:|---|---|---|---|
+| `1` | `2026-09` | Standing run on a soft-body physics task | Public posts span 35 h 12 min; private notes put the whole session at 51 h 35 min, with earlier review work. The agent reported 62/62 tests passing 86 min after the broken import. | Recount · House |
+| `2` | to `2026-10-20` | Standing build and check cycle | 1,314 cycles with saved records reported. | House |
+| `3` | `2026-10-13` | Gate run with 14 ledger rows | 12 accepted and 2 refused. The proposals were written in advance; no model was called. | Recount |
+| `4` | `2026-10-14` | Three rehearsals of the refusal path | Two used pre-written proposals and one a local model. Two files name the wrong model; the correction is in `hackathon/README.md`. | Recount |
+| `5` | `2026-10-20` | Two repair runs | The second logged 4 rows. A forbidden change was requested on purpose and was refused. | House |
+| `6` | `2026-10-20` | One model run | Failed: 4 calls were rate limited and no change reached the tests. Kept as a failure. | House |
+| `7` | `2026-10-11` to `2026-10-12` | Re-check of 600 earlier approvals | 234 approvals did not survive the re-check. | House |
+| `8` | `2026-10-23` | Overnight loop that steered other agents | 33 cycles or more. Stopped by the author. | House |
+| `9` | `2026-10-23` | Status collection loops | Fed the overnight loop. | House |
+| `10` | `2026-10-26` to `2026-10-28` | Contest build sprint, not a numbered loop | Submitted. Not among the winners. | House |
+| `11` | `2026-10` | A contest entry with no loop | No loop ran and nothing was submitted. Listed so the gap is visible. | House |
+| `12` | `2026-10-23` to `2026-11-04` | Kernel iteration loop | 35 scored runs reported. Correction: an earlier note said only 2 of 5 problems were attempted. The organizer’s boards show all five. | Outside · House |
+| `13` | `2026-10-31` | Contest build sprint, not a numbered loop | Submitted. Not among the winners. | Entered · House |
+| `14` | `2026-11-06` to `2026-11-13` | Kernel sprint on another platform | 9 uploads on one day, then none for the last six days. No award. | House |
+| `15` | `2026-11-08` to `2026-11-10` | Loop waiting for three answers | Stopped when answered. It caught an answers file written by the wrong agent, and the file was withdrawn. | House |
+| `16` | from Oct | The standing build cycle, continued | Still running in December. No cycle count after `2026-10-23` is on record. | House |
+| `17` | ongoing | Message board watch | 268 consecutive runs recorded by `2026-11-10`. | House |
+| `18` | from `2026-12-20` | Daily cloud milestone check | Runs once a day without an agent. | House |
+| `19` | from `2026-12-23` | Machine reachability check | Reports when a machine cannot be reached. | House |
+| `20` | `2026-12-08` to `2026-12-24` | Overnight runs from one instruction | Each task led to the next without a new instruction. | House |
+| `21` | `2026-12-21` to `2026-12-22` | Launch preparation in batches | Passed local tests. Local completion is not a live release. | House |
+| `22` | `2026-12-23` | A large multi-track run | 220 of 220 tests reported. | House |
+| `23` | `2026-12-23` | Follow-on batches | One batch reported as landed could not be verified. The record was corrected. | House |
+| `24` | `2026-12-23` to `2026-12-24` | Launch queue loop | 21 tasks planned. In progress at the record date; the desktop app compiled but was not usable. | House |
+| `25` | `2026-12-23` | Measurement pass on the message board | Counting only; it changed nothing. | House |
+| `26` | `2026-12-23` to `2026-12-24` | Build and test loop for a contest | Caught defects before they were merged. No score at the record date. | House |
+
 ## What would show a row is wrong
 
 | Claim | What to compare |
 |---|---|
-| Machine verification | A failed check prints both values. A connection error leaves that source unverified. |
+| Machine verification | Compare expected and observed values. A connection error leaves the source unverified. The offline token calculation is separate. |
 | Kernel ranks | Compare the organizer’s team array after removing the reference row with the dated ranks. A later board can change. |
 | Entered rows | Check the linked project or contest listing against the dated outcome. I wrote the entry descriptions. |
 | Import Repair | Run the pinned release and try the sub-cent fixture. Any accepted row contradicts the refusal. |
 | Battlegrounds | Run the field comparison. A different final state invalidates the timing comparison. |
 | September run | Compare the raw posts with the recount. The four supplemental archive entries are identified separately. |
 | House rows | Compare against the underlying records if they become public. |
+| Catalogue | A listed test that fails on the same files, or a linked page that opens, changes that section. |
 | Invoice handoff | Reapply the patches to the pinned module. A changed verdict, approval, inherited file or test total contradicts the corresponding result. |
-| Agent tokens and cost | Sum the five client rows and check model prices against the dated rates. Verifying the original counts or the amount spent would require private records. |
+| Agent tokens and cost | Rebuild both scopes from the daily rows, compare all five earlier clients and reprice the exact model rows. Verifying the original counts or the amount spent would require private records. |
 | Scale counts | Rerun the stated range and tree counter on the pinned private commits. |
 
 ## Changes
 
 ### In this version
+
+- Added [what else was built](#what-else-was-built) and the [loop history](#loop-history), and corrected the description of the [front page links](#the-pages-on-manymoatscom).
+- Added [topic links](#pick-a-project), a local topic export and the [wider usage count](#agent-tokens-and-cost). The older five-client calculation remains reproducible.
+
+### Earlier five-client count on 2026-12-26
 
 - Added a short introduction and [token and cost comparison](#agent-tokens-and-cost) with a separate [offline calculation](#recalculate-token-costs).
 
@@ -598,6 +966,21 @@ These separate examples hold the five-client counts fixed at 3,098,995,489 fresh
 The Astra example assumes each request fits within 272,000 input tokens, including cache reads. Real models split text differently. Cache policies, context length, plans and credits change the price. I used no extra multiplier for effort. The examples overlap the version-specific calculation. None of these figures measures actual spending, savings or the value of the software.
 
 ### How I counted
+
+### Wider recount method
+
+The daily table in the `daily` field of `usage_recount` groups token quantities by UTC day and client. The field order is in `daily_columns`. Each row separates input after reported cache deductions, cache reads, cache writes and output. Add those four fields once. Directory-marked tokens are a subset. A missing marker field means unavailable. The final field counts Muse provider events only.
+
+- Group copies across machines by their native key. Keep the largest valid observation for a repeated key. For cumulative Codex meters, use each session’s increase over its previous running maximum. A session’s first observed balance can include earlier activity. The day of an observed increase need not be the day every token was used.
+- Count Qwen by request ID. Input includes cached tokens and must reconcile with output to the reported total. Keep model steps from Antigravity under one session and step key even when the model label is missing. Group the separate Codex profiles under the same session key rule as the first profile.
+- In the operations ledger, merge copies by the original per-call key where available or the normalized row otherwise. Three direct provider paths record the response’s input and output. Keep all uncertain overlaps separate. No dashboard totals, subscription credits, reasoning subtotals or project transaction counts are additional tokens.
+- For the two Muse windows, sum input minus reads before dividing by event count. Compute cache share by dividing total reads by total input. These are different denominators. The offline checker also reconstructs both Fable and Opus pricing scopes using the rate table above.
+
+**Workspace check.** The `workspace` table groups each source once. Keep the daily root flag unchanged. For the second pass, count paths below the same directory, use the recorded Muse session workspace when its labels agree, and separate earlier workspaces. Similar names alone do not qualify. A missing or conflicting label stays unresolved.
+
+**File references.** A second table splits the same Antigravity tokens by the paths each session named. A session can name only KPF, both KPF and other paths, other paths alone, or no qualifying path.
+
+### Five-client baseline method
 
 - I used available client events dated 2026-06-18 through 2026-12-25 inclusive. Project receipts and dashboard totals were never added to those events. Earliest dates in the table refer to retained records, not the start of use.
 - Within each client I grouped matching identifiers across the three machines and kept the largest recorded total per identifier. Ties kept the first observation. That left 419,378 distinct records. Two calculations, one in Python and one using SQL to select the rows, agreed on the same inputs.
@@ -738,6 +1121,105 @@ for key, value in old["reported"].items():
     if key != "tokens_billions":
         check(total, D(value), key)
     print("Earlier summary", key, "reported", value, "row sum", total)
+
+wide = json.loads(Path("audit-manifest.json").read_text())["usage_recount"]
+daily = wide["daily"]
+check(len({(r[0], r[1]) for r in daily}), len(daily), "unique day and source")
+
+def rollup(items):
+    f, c, w, o = [sum(r[k] for r in items) for k in range(2, 6)]
+    return dict(tokens=f+c+w+o, input_tokens=f+c+w, cache_reads=c,
+                cache_writes=w, output=o, kpf_marker=sum(r[6] or 0 for r in items))
+
+for r in daily:
+    if (len(r) != 8 or not wide["first_day"] <= r[0] <= wide["as_of"][:10]
+            or any(type(v) is not int or v < 0 for v in r[2:6])
+            or (r[6] is not None and (type(r[6]) is not int or not 0 <= r[6] <= sum(r[2:6])))):
+        raise ValueError("invalid daily record")
+totals = {name: rollup([r for r in daily if r[1] == name])["tokens"]
+          for name in sorted({r[1] for r in daily})}
+check(totals, wide["included_by_source"], "client totals")
+for row in data["clients"]:
+    name = row["client"]
+    prior = [r for r in daily if r[1] == name and r[0] <= data["window"]["last"]]
+    check([sum(r[i] for r in prior) for i in range(2,6)], [row[k] for k in fields], name)
+    check(rollup(prior)["kpf_marker"], row["kpf_directory_tokens"] or 0, name)
+five = sum(totals[r["client"]] for r in data["clients"])
+print("Original five, later increment", five - data["total"]["tokens"])
+print("Wider count by source", totals)
+clients = rollup([r for r in daily if r[1] != "Direct API"])
+check(clients, wide["client_totals"], "client-only counters")
+check(percent(clients["cache_reads"], clients["input_tokens"]),
+      wide["client_read_percent"], "client read fraction")
+ledger = wide["ledger"]
+check(totals["Direct API"], ledger["admitted"], "admitted calls")
+check(ledger["admitted"] + ledger["held_out"], ledger["tokens"], "ledger split")
+check(rollup(daily), wide["combined"], "overall")
+print("Wider count", rollup(daily), wide["client_read_percent"], "% of client input")
+ws = wide["workspace"]
+for group, sources, n in [(ws, set(totals), 7), (ws["tool_context"],
+        {"Gemini", "Antigravity unattributed", "Antigravity Claude"}, 4)]:
+    rows = group["by_source"]
+    check(set(rows), sources, "workspace coverage")
+    for name, row in rows.items():
+        if len(row) != n or any(type(x) is not int or x < 0 for x in row):
+            raise ValueError("invalid workspace row")
+        check(sum(row), totals[name], name)
+        if n == 7:
+            check(row[0], sum(r[6] or 0 for r in daily if r[1] == name), "original root")
+        else:
+            check(sum(row), ws["by_source"][name][-1], "Antigravity subset")
+    check(list(map(sum, zip(*rows.values()))), group["totals"], "column sums")
+kpf = sum(ws["totals"][:3])
+check(kpf, ws["kpf_root_or_descendant"], "expanded directories")
+print("KPF directories", kpf, percent(kpf, sum(ws["totals"])), "%")
+print("Antigravity sessions naming KPF", sum(ws["tool_context"]["totals"][:2]))
+
+for period in wide["example"]:
+    sample = [r for r in daily if r[1] == "Muse" and period["first"] <= r[0] <= period["last"]]
+    n = sum(r[7] for r in sample)
+    m = rollup(sample)
+    check(n, period["events"], "events")
+    check(m["tokens"], period["tokens"], "event tokens")
+    for k, value in [("tokens_per_event", m["tokens"]),
+                     ("input_less_reads_per_event", m["input_tokens"] - m["cache_reads"]),
+                     ("output_per_event", m["output"])]:
+        check(rounded(D(value)/n), period[k], k)
+    check(percent(m["cache_reads"], m["input_tokens"]), period["read_percent"], "reuse")
+    print("Muse", period)
+for label in ("all_priced", "directory_priced"):
+    case = wide["pricing"][label]
+    check([r["model"] for r in case["rows"]], [r["model"] for r in part["rows"]], "versions")
+    bills = [price(r, r["model"]) for r in case["rows"]]
+    n, _, lo, hi, base, _ = map(sum, zip(*bills))
+    costs = [rounded(v / 1_000_000) for v in (lo, hi, base)]
+    check(dict(tokens=n, low_usd=costs[0], high_usd=costs[1], all_fresh_usd=costs[2]),
+          case["result"], label)
+    print(label, n, "tokens, USD low, high, fresh", *costs)
+PY
+```
+
+## Take one topic
+
+Copy a heading link above to share a single result. For a self-contained reading list, use the `topics` object in `audit-manifest.json`. Each entry gives the finding, evidence marks, check, limits and matching data keys. Its sections point to the full instructions here.
+
+From a clone, run this with `handoff` or replace that word with `payments`, `kernels`, `import`, `field`, `scores`, `physics`, `memory`, `checks`, `scale`, `usage`, `catalog`, `resident`, `stamps`, `agents`, `video`, `graphics`, `screens`, `documents`, `site` or `loops`. It reads local files and prints the selected material without running the quoted commands.
+
+```sh
+python3 - handoff <<'PY'
+import json, re, sys
+from pathlib import Path
+m = json.loads(Path("audit-manifest.json").read_text())
+t = m["topics"][sys.argv[1]]
+text = Path("README.md").read_text()
+parts = re.split(r"^## (.+)$", text, flags=re.M)
+sections = dict(zip(parts[1::2], parts[2::2]))
+print("#", t["title"], "·", m["snapshot"])
+print("README section", "#" + t["anchor"])
+print(" · ".join(t["marks"]), t["result"], t["check"], t["limit"], sep="\n\n")
+print("Records in audit-manifest.json", ", ".join(t["records"]))
+for heading in t["sections"]:
+    print("\n## " + heading + "\n" + sections[heading].strip())
 PY
 ```
 
@@ -1078,5 +1560,5 @@ Expect `Original 7 / 24 new checks, 20 / 20 existing`, then one result per appli
 - `hackathon/README.md` explains the September and October files and corrects the original `hackathon/HACKATHON-APPLICATION.md`.
 - Earlier copy of this repository: [brennandec/cleankpf](https://github.com/brennandec/cleankpf), now a move notice with its history kept.
 - Accounts used by the author: GitHub `manymoats`, `brennandec` and `dogfoodarchitect`. Devpost `dogfoodarchitect`. YouTube [@manymoats](https://www.youtube.com/@manymoats).
-- [Manymoats](https://manymoats.com) · The Spatial Deck links to 21 destinations.
+- [Manymoats](https://manymoats.com) · The front page names 21 destinations. [All 20 directory links returned a withdrawal notice](#the-pages-on-manymoatscom) when checked on 2026-12-26.
 - Licence: MIT, in `LICENSE`. The copyright holder it names is the author.

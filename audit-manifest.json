@@ -2846,5 +2846,1372 @@
         "fresh_high_usd": "999341.06"
       }
     }
+  },
+  "topics": {
+    "handoff": {
+      "title": "Can another model finish the fix?",
+      "anchor": "invoice-handoff",
+      "marks": [
+        "House",
+        "Rerun"
+      ],
+      "result": "In a sandbox, a payment went to the right supplier against the wrong invoice. The initial rotation completed no handoffs in three assignments. After a command fix, two of six passed both stages on the first attempt and four of six passed including retries.",
+      "check": "Start with the saved submissions. The original passed 20 of 20 existing tests but only seven of 24 added checks. The final patch passed both suites. The replay starts with a read-only check.",
+      "limit": "One task with retries. The selected invoice must be supplied. The upstream payment demo is unchanged. The replay checks patches and outcomes. Client identity and timings come from private records.",
+      "records": [
+        "handoff",
+        "paypal_sandbox"
+      ],
+      "sections": [
+        "Invoice handoff",
+        "Reproduce the handoff"
+      ]
+    },
+    "payments": {
+      "title": "Can a duplicate or split invoice get through?",
+      "anchor": "payment-controls",
+      "marks": [
+        "Rerun"
+      ],
+      "result": "The same sandbox invoices changed from paid to refused for a duplicate and from paid to held for a split payment. The wrong-invoice case exposed a separate gap.",
+      "check": "Run the receipt comparison for ATK-10 and HLD-07. Vary the amount by a cent at the supplier cap.",
+      "limit": "The payments and the approval actor were simulated. A receipt can faithfully record a mistaken decision.",
+      "records": [
+        "paypal_sandbox"
+      ],
+      "sections": [
+        "Payment controls"
+      ]
+    },
+    "kernels": {
+      "title": "How fast were the GPU kernels?",
+      "anchor": "outside-open-kernel-challenge-kernel-track",
+      "marks": [
+        "Outside"
+      ],
+      "result": "Above the median team on all five H200 problem boards. Best individual rank was 61st out of 1,379 teams.",
+      "check": "Find dogfoodarchitect in the organizer data. Compare against the median and exclude the reference row. Run node verify-public-record.mjs for the dated values.",
+      "limit": "Outside the overall top 100. Problem ranks and the overall ranking answer different questions.",
+      "records": [
+        "verified_external_benchmarks",
+        "external_benchmark_context"
+      ],
+      "sections": [
+        "Outside: Open Kernel Challenge, kernel track"
+      ]
+    },
+    "import": {
+      "title": "Can a bad price stop an import?",
+      "anchor": "catalog-import",
+      "marks": [
+        "Try",
+        "Rerun"
+      ],
+      "result": "The clean catalog admits two rows. A price with a fractional cent stops the batch before any row is accepted.",
+      "check": "Run both fixtures in Import Repair, then verify the pinned release files.",
+      "limit": "The release check covers its shipped fixtures and file inventory.",
+      "records": [
+        "live_interactive_demos"
+      ],
+      "sections": [
+        "Catalog import"
+      ]
+    },
+    "field": {
+      "title": "Do two field update methods reach the same result?",
+      "anchor": "field-comparison",
+      "marks": [
+        "Try"
+      ],
+      "result": "Two browser workers run the same seeded field simulation. Both reached the same final state after the broken route was repaired.",
+      "check": "Run the comparison, stop and restart it. Compare final states before interpreting times.",
+      "limit": "Timing varies by device. Energy and water figures are scenarios.",
+      "records": [
+        "live_interactive_demos"
+      ],
+      "sections": [
+        "Field comparison"
+      ]
+    },
+    "scores": {
+      "title": "How did the model grade answers that failed tests?",
+      "anchor": "self-scores-and-test-results",
+      "marks": [
+        "Entered",
+        "House"
+      ],
+      "result": "Of 90 answers that failed tests, 84 received a numeric self-score. All 84 received full marks.",
+      "check": "Read the linked experiment and compare scored failures with all failures, including the six without a score.",
+      "limit": "The contest hosts the author’s study. It does not independently validate the result or generalize it to other models.",
+      "records": [
+        "gemma_self_scoring"
+      ],
+      "sections": [
+        "Self-scores and test results"
+      ]
+    },
+    "physics": {
+      "title": "What happened during the long physics run?",
+      "anchor": "recount-the-september-autonomous-run",
+      "marks": [
+        "House",
+        "Recount"
+      ],
+      "result": "Project notes describe a 51 h 35 min session. Public posts span 35 h 12 min through LOOP722, including a reported broken import followed by a passing suite.",
+      "check": "Recount the timestamp range and inspect the test reports before and after the repair.",
+      "limit": "A loop label is not a count of uninterrupted iterations. Posts do not independently establish continuous activity or rerun the private engine.",
+      "records": [
+        "autonomous_telemetry_and_scale"
+      ],
+      "sections": [
+        "Recount: the September autonomous run"
+      ]
+    },
+    "memory": {
+      "title": "How much memory did packing save?",
+      "anchor": "memory-measurements",
+      "marks": [
+        "Recount"
+      ],
+      "result": "Across four recorded workloads, packed buffers used 52.82% fewer bytes by the sum of medians.",
+      "check": "Read the dated measurement file and sum the medians by layout before dividing.",
+      "limit": "One device. Results vary substantially by workload. This is separate from the browser timing test.",
+      "records": [
+        "memory_measurements"
+      ],
+      "sections": [
+        "Memory measurements"
+      ]
+    },
+    "checks": {
+      "title": "What happened to earlier failures?",
+      "anchor": "repairs-and-open-checks",
+      "marks": [
+        "House"
+      ],
+      "result": "The follow-up distinguishes reproduced repairs, partial retests and open cases. The payment and pricing group passed 151 of 151 targeted tests.",
+      "check": "Compare the original failure, changed check and retest scope in the dated account.",
+      "limit": "Private retest records do not establish a clean run of every suite.",
+      "records": [
+        "not_machine_checked"
+      ],
+      "sections": [
+        "Repairs and open checks"
+      ]
+    },
+    "scale": {
+      "title": "What is in the project folder?",
+      "anchor": "source-size-comparison",
+      "marks": [
+        "House",
+        "Rerun"
+      ],
+      "result": "The source comparison retains 1,031,206 code lines for December KPF after filtering. The broader folder also contains records, copies, tests and saved runs.",
+      "check": "Use the filter stages and recount the two public comparison repositories at the pinned revisions.",
+      "limit": "KPF inputs remain private. Source size does not determine quality, authorship or a world ranking.",
+      "records": [
+        "source_comparison",
+        "autonomous_telemetry_and_scale"
+      ],
+      "sections": [
+        "Source size comparison",
+        "Scale (House; last of the claims on purpose)",
+        "Reproduce the source comparison"
+      ]
+    },
+    "usage": {
+      "title": "How much work did the agents process?",
+      "anchor": "agent-tokens-and-cost",
+      "marks": [
+        "House",
+        "Recount"
+      ],
+      "result": "The wider count includes 215,892,426,200 tokens, with 176,208,387,156 associated with KPF directories. Client cache reads account for 94.46% of client input. Total activity includes other or unknown projects.",
+      "check": "Sum the daily buckets, recover the prior five-client scope and reprice only the exact version rows at the recorded rates.",
+      "limit": "The arithmetic is public. The counters, work-order links and bills are private. An API scenario does not establish actual savings or quality.",
+      "records": [
+        "usage_recount",
+        "agent_usage"
+      ],
+      "sections": [
+        "Agent tokens and cost",
+        "Recalculate token costs"
+      ]
+    },
+    "catalog": {
+      "title": "What else was built",
+      "anchor": "what-else-was-built",
+      "marks": [
+        "House"
+      ],
+      "result": "The parts register lists 68 parts. On 2026-12-26, 63 entries pointed to existing files or directories and 5 had no declared code path.",
+      "check": "Recount the group lists in audit-manifest.json.",
+      "limit": "A listed part is not a product and code on disk does not show that it works.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "What else was built"
+      ]
+    },
+    "resident": {
+      "title": "What does Resident State do today?",
+      "anchor": "resident-state-and-the-desktop-app",
+      "marks": [
+        "House"
+      ],
+      "result": "A private test split one sentence into the same 12 tokens before and after the model was closed and reopened.",
+      "check": "No outside check. The records are private.",
+      "limit": "A small recovery check. No speed claim and no runtime code here.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "Resident State and the desktop app"
+      ]
+    },
+    "stamps": {
+      "title": "When does a record of agent work count?",
+      "anchor": "stamps-and-receipts-for-agent-work",
+      "marks": [
+        "House"
+      ],
+      "result": "The house rule needs a receipt and a matching entry in a linked log. Two private checkpoint tests passed.",
+      "check": "No outside check of the rule. The October ledgers chain and can be checked.",
+      "limit": "The rule is not publicly verifiable yet.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "Stamps and receipts for agent work"
+      ]
+    },
+    "agents": {
+      "title": "Can agents pass work to each other?",
+      "anchor": "agents-that-pass-work-to-each-other",
+      "marks": [
+        "House"
+      ],
+      "result": "Private tests of work sharing passed 5/5 tests and of concurrent edits 7/7 cases.",
+      "check": "No outside check of these parts.",
+      "limit": "No security or encryption claim.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "Agents that pass work to each other"
+      ]
+    },
+    "video": {
+      "title": "What happened to the video editor timing?",
+      "anchor": "video-editing",
+      "marks": [
+        "House"
+      ],
+      "result": "A 400 ms seek mismatch on a test clip fell to 0 ms after a repair. One timing test file still fails under the test runner.",
+      "check": "No outside check.",
+      "limit": "One synthetic clip.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "Video editing"
+      ]
+    },
+    "graphics": {
+      "title": "What physics and graphics work exists?",
+      "anchor": "physics-graphics-and-games",
+      "marks": [
+        "House"
+      ],
+      "result": "A plate test passed 1/1 runs and press game reference tests passed 14/14 tests.",
+      "check": "No outside check of the current code.",
+      "limit": "Named cases on one computer.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "Physics, graphics and games"
+      ]
+    },
+    "screens": {
+      "title": "What screens and controls exist?",
+      "anchor": "screens-and-input",
+      "marks": [
+        "House"
+      ],
+      "result": "Shared controls, design rules, search and views have code in the workspace.",
+      "check": "No outside check.",
+      "limit": "No public demo and no test with a new user.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "Screens and input"
+      ]
+    },
+    "documents": {
+      "title": "What writing and document tools exist?",
+      "anchor": "writing-documents-and-research-tools",
+      "marks": [
+        "House"
+      ],
+      "result": "Import Repair and the PatchCrowd entry reach the public.",
+      "check": "Run Import Repair from its section.",
+      "limit": "The two public items do not show that the other parts work.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "Writing, documents and research tools"
+      ]
+    },
+    "site": {
+      "title": "Do the pages on manymoats.com open?",
+      "anchor": "the-pages-on-manymoatscom",
+      "marks": [
+        "House"
+      ],
+      "result": "The front page opened. All 20 linked pages answered as withdrawn on 2026-12-26.",
+      "check": "Open manymoats.com and follow a link.",
+      "limit": "A listed destination is not a working product.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "The pages on manymoats.com"
+      ]
+    },
+    "loops": {
+      "title": "Which agent loops have run?",
+      "anchor": "loop-history",
+      "marks": [
+        "House",
+        "Recount"
+      ],
+      "result": "26 entries are on record, failures included. One records that no loop ran.",
+      "check": "Recount rows `1`, `3` and `4` from hackathon/.",
+      "limit": "Not 26 autonomous runs. House counts are reports.",
+      "records": [
+        "catalog"
+      ],
+      "sections": [
+        "Loop history"
+      ]
+    }
+  },
+  "catalog": {
+    "checked": "2026-12-26",
+    "register_generated": "2026-12-24",
+    "parts": 68,
+    "with_declared_path": 63,
+    "without_declared_path": 5,
+    "groups": {
+      "resident": [
+        "Resident State",
+        "Desktop application host",
+        "Earlier desktop shell",
+        "Opening a saved workspace",
+        "Shared memory",
+        "Context selection",
+        "Runtime inventory"
+      ],
+      "stamps": [
+        "Receipt integrity",
+        "Media provenance",
+        "Offline records",
+        "Client identity",
+        "Account sessions",
+        "Credential storage",
+        "Sandbox payments",
+        "Small charges"
+      ],
+      "agents": [
+        "Local chat",
+        "Starting an agent",
+        "Moving work between sessions",
+        "Concurrent edits",
+        "Shared events",
+        "Local tools for agents",
+        "Repeated work under one instruction",
+        "Channel routing",
+        "Project knowledge graph",
+        "Claim review",
+        "Browser research"
+      ],
+      "video": [
+        "Video editing",
+        "Video playback",
+        "Media conversion",
+        "Scene motion",
+        "Motion settings",
+        "Screen captures",
+        "Image processing",
+        "Speech synthesis"
+      ],
+      "graphics": [
+        "Material simulation",
+        "Graphics programs",
+        "Surface materials",
+        "Daylight",
+        "Ambient appearance",
+        "Animated connections",
+        "Text and dot displays",
+        "Dimensional type",
+        "Animated marks",
+        "Drawing marks",
+        "Pressure drawing"
+      ],
+      "screens": [
+        "Input mapping",
+        "Design rules",
+        "Shared visual settings",
+        "Reusable controls",
+        "Generated interfaces",
+        "Pointer feedback",
+        "Appearance preferences",
+        "Interface checks",
+        "Views of a workspace",
+        "Command desk",
+        "Local search",
+        "Side by side comparison",
+        "Evaluation charts"
+      ],
+      "documents": [
+        "Writing corrections",
+        "Document layout",
+        "Note layout",
+        "Message templates",
+        "Discoverable links",
+        "Text recognition",
+        "Document review",
+        "Repairing imports",
+        "Reviewing proposed changes",
+        "Wireless motion research"
+      ]
+    },
+    "parts_without_declared_path": [
+      "Credential storage",
+      "Image processing",
+      "Receipt integrity",
+      "Runtime inventory",
+      "Text recognition"
+    ],
+    "site_pages": {
+      "front_page_http": 200,
+      "linked": 20,
+      "linked_http_404_withdrawn": 20
+    },
+    "test_files": {
+      "files": 10,
+      "pass": 46,
+      "fail": 5,
+      "skip": 2
+    },
+    "loop_entries": 26
+  },
+  "usage_recount": {
+    "as_of": "2026-12-26T20:30:31Z",
+    "first_day": "2026-06-18",
+    "marks": {
+      "House": "Observed totals from private log files. Several projects and models are represented.",
+      "Recount": "Published date and client aggregates, arithmetic and fixed-price scenarios."
+    },
+    "basis": "agent_usage retains the five-client series through December 25. This series replaces it for the wider question. It contains that earlier volume.",
+    "included_by_source": {
+      "Claude": 74777235201,
+      "Codex": 22795406334,
+      "Grok": 19676571000,
+      "Gemini": 3330765126,
+      "Muse": 12144035312,
+      "Qwen": 54965460370,
+      "Antigravity unattributed": 24478016857,
+      "Antigravity Claude": 98960852,
+      "Separate Codex profiles": 3416376895,
+      "Direct API": 209598253
+    },
+    "client_totals": {
+      "tokens": 215682827947,
+      "input_tokens": 214738876649,
+      "cache_reads": 202836405598,
+      "cache_writes": 2044482657,
+      "output": 943951298,
+      "kpf_marker": 161861758571
+    },
+    "client_read_percent": "94.46",
+    "combined": {
+      "tokens": 215892426200,
+      "input_tokens": 214916758712,
+      "cache_reads": 202836405598,
+      "cache_writes": 2044482657,
+      "output": 975667488,
+      "kpf_marker": 161861758571
+    },
+    "ledger": {
+      "rows": 36661,
+      "tokens": 2592926449,
+      "admitted": 209598253,
+      "held_out": 2383328196,
+      "rule": "Three separate direct provider call paths. Merge normalized ledger row copies. Exclude mirrors, ambiguous sources and rows without token quantities. No cache ratio inferred for direct calls."
+    },
+    "series_rules": {
+      "basis": "UTC. Use a single peak per key across three machines. For a cumulative session assign daily increases of its running maximum to the date observed. A first observation can carry earlier work. Missing days have no observed increments. No interpolation. Different keys or restored clients may still overlap.",
+      "key": "Inherited five clients use agent_usage.clients keys. Qwen uses request IDs across models. All Antigravity steps share one session and step namespace. Separate Codex profiles share the existing session namespace.",
+      "cache": "Remove reads and writes from inclusive input, then add them back once. Absent reads or writes contribute zero. The direct API input field can include unreported cache use.",
+      "directory": "The daily marker is the original exact-root test. Null means the test was unavailable. See workspace for supplementary evidence.",
+      "unit": "Tokens processed, including repeated context. Muse events count individual provider usage records, not completed jobs."
+    },
+    "pricing": {
+      "rate_key": "agent_usage.usd_per_million",
+      "rule": "Standard API scenario for exact Fable and Opus versions recorded by Claude. Directory rows are nested. Write durations as in agent_usage. Excludes other models and all invoices.",
+      "all_priced": {
+        "rows": [
+          {
+            "model": "claude-fable-5",
+            "records": 11497,
+            "fresh_input": 129016,
+            "cache_read": 3233948577,
+            "cache_write": 115118089,
+            "output": 14888611,
+            "tokens": 3364084293,
+            "write_5m": 31042607,
+            "write_1h": 84075482
+          },
+          {
+            "model": "claude-fable-5-1",
+            "records": 21062,
+            "fresh_input": 1168039,
+            "cache_read": 8353590097,
+            "cache_write": 169269062,
+            "output": 32444661,
+            "tokens": 8556471859,
+            "write_5m": 94625854,
+            "write_1h": 74643208
+          },
+          {
+            "model": "claude-fable-5-2",
+            "records": 12928,
+            "fresh_input": 27442,
+            "cache_read": 5211757699,
+            "cache_write": 96685232,
+            "output": 29720498,
+            "tokens": 5338190871,
+            "write_5m": 24467157,
+            "write_1h": 72218075
+          },
+          {
+            "model": "claude-opus-5-5",
+            "records": 107333,
+            "fresh_input": 217308,
+            "cache_read": 31064570741,
+            "cache_write": 584226477,
+            "output": 129442127,
+            "tokens": 31778456653,
+            "write_5m": 468042407,
+            "write_1h": 116184070
+          },
+          {
+            "model": "claude-opus-5-6",
+            "records": 6573,
+            "fresh_input": 13264,
+            "cache_read": 1251563108,
+            "cache_write": 149373058,
+            "output": 10413344,
+            "tokens": 1411362774,
+            "write_5m": 144574613,
+            "write_1h": 4798445
+          },
+          {
+            "model": "claude-opus-5",
+            "records": 53574,
+            "fresh_input": 560722,
+            "cache_read": 10641506050,
+            "cache_write": 361669646,
+            "output": 45484596,
+            "tokens": 11049221014,
+            "write_5m": 212093104,
+            "write_1h": 149490124
+          },
+          {
+            "model": "claude-opus-4-7",
+            "records": 9,
+            "fresh_input": 29,
+            "cache_read": 258495,
+            "cache_write": 190572,
+            "output": 14880,
+            "tokens": 463976,
+            "write_5m": 190572,
+            "write_1h": 0
+          },
+          {
+            "model": "claude-opus-4-8",
+            "records": 597,
+            "fresh_input": 3492,
+            "cache_read": 189397539,
+            "cache_write": 13052962,
+            "output": 959471,
+            "tokens": 203413464,
+            "write_5m": 2328818,
+            "write_1h": 10724144
+          }
+        ],
+        "result": {
+          "tokens": 61701664904,
+          "low_usd": "38894.85",
+          "high_usd": "38895.18",
+          "all_fresh_usd": "356947.11"
+        }
+      },
+      "directory_priced": {
+        "rows": [
+          {
+            "model": "claude-fable-5",
+            "records": 8443,
+            "fresh_input": 100237,
+            "cache_read": 2521628353,
+            "cache_write": 65529813,
+            "output": 10291279,
+            "tokens": 2597549682,
+            "write_5m": 16859043,
+            "write_1h": 48670770
+          },
+          {
+            "model": "claude-fable-5-1",
+            "records": 19952,
+            "fresh_input": 1137050,
+            "cache_read": 7939138495,
+            "cache_write": 158368582,
+            "output": 30023217,
+            "tokens": 8128667344,
+            "write_5m": 91189023,
+            "write_1h": 67179559
+          },
+          {
+            "model": "claude-fable-5-2",
+            "records": 12723,
+            "fresh_input": 27022,
+            "cache_read": 5130477951,
+            "cache_write": 95707285,
+            "output": 29200926,
+            "tokens": 5255413184,
+            "write_5m": 24282953,
+            "write_1h": 71424332
+          },
+          {
+            "model": "claude-opus-5-5",
+            "records": 101461,
+            "fresh_input": 205508,
+            "cache_read": 29125820093,
+            "cache_write": 541834804,
+            "output": 120305227,
+            "tokens": 29788165632,
+            "write_5m": 431833704,
+            "write_1h": 110001100
+          },
+          {
+            "model": "claude-opus-5-6",
+            "records": 6521,
+            "fresh_input": 13160,
+            "cache_read": 1240108007,
+            "cache_write": 148482078,
+            "output": 10346435,
+            "tokens": 1398949680,
+            "write_5m": 144418114,
+            "write_1h": 4063964
+          },
+          {
+            "model": "claude-opus-5",
+            "records": 37149,
+            "fresh_input": 383186,
+            "cache_read": 6582130180,
+            "cache_write": 205727365,
+            "output": 27494754,
+            "tokens": 6815735485,
+            "write_5m": 144384244,
+            "write_1h": 61343121
+          },
+          {
+            "model": "claude-opus-4-7",
+            "records": 9,
+            "fresh_input": 29,
+            "cache_read": 258495,
+            "cache_write": 190572,
+            "output": 14880,
+            "tokens": 463976,
+            "write_5m": 190572,
+            "write_1h": 0
+          },
+          {
+            "model": "claude-opus-4-8",
+            "records": 438,
+            "fresh_input": 3189,
+            "cache_read": 134839595,
+            "cache_write": 9506404,
+            "output": 627662,
+            "tokens": 144976850,
+            "write_5m": 2246165,
+            "write_1h": 7260239
+          }
+        ],
+        "result": {
+          "tokens": 54129921833,
+          "low_usd": "31930.60",
+          "high_usd": "31930.60",
+          "all_fresh_usd": "314060.00"
+        }
+      }
+    },
+    "example": [
+      {
+        "first": "2026-12-12",
+        "last": "2026-12-18",
+        "events": 420,
+        "tokens": 87064416,
+        "tokens_per_event": "207296.23",
+        "input_less_reads_per_event": "7456.42",
+        "output_per_event": "307.64",
+        "read_percent": "96.40"
+      },
+      {
+        "first": "2026-12-19",
+        "last": "2026-12-25",
+        "events": 4586,
+        "tokens": 1237201296,
+        "tokens_per_event": "269777.87",
+        "input_less_reads_per_event": "3903.79",
+        "output_per_event": "177.93",
+        "read_percent": "98.55"
+      }
+    ],
+    "daily_columns": [
+      "utc_day",
+      "client_or_path",
+      "input_less_reported_cache",
+      "cache_read",
+      "cache_write",
+      "output",
+      "directory_marked_tokens",
+      "muse_usage_events"
+    ],
+    "daily": [
+      ["2026-06-29", "Codex", 433650, 16010880, 0, 47288, 0, null],
+      ["2026-06-30", "Codex", 1266049, 11304064, 0, 10732, 0, null],
+      ["2026-07-27", "Claude", 1475, 80665959, 3690351, 278238, 0, null],
+      ["2026-07-28", "Claude", 43291, 921623111, 73756422, 4158824, 0, null],
+      ["2026-07-29", "Claude", 93957, 763826651, 44940713, 3860459, 0, null],
+      ["2026-07-30", "Claude", 6467, 143420173, 7747119, 732496, 0, null],
+      ["2026-07-31", "Claude", 204, 46941293, 4326005, 125400, 0, null],
+      ["2026-08-01", "Claude", 3218, 53709042, 2808386, 498282, 0, null],
+      ["2026-08-02", "Claude", 65698, 618203561, 30658370, 4076673, 0, null],
+      ["2026-08-03", "Claude", 53023, 750141099, 31345173, 4527556, 0, null],
+      ["2026-08-04", "Claude", 12777, 517688061, 21693186, 3349913, 0, null],
+      ["2026-08-04", "Qwen", 5347993, 77974247, 0, 277153, 0, null],
+      ["2026-08-05", "Claude", 18020, 154244981, 7995926, 661654, 0, null],
+      ["2026-08-05", "Qwen", 19330766, 157233165, 0, 564124, 0, null],
+      ["2026-08-06", "Claude", 62, 13929075, 1305812, 59002, 0, null],
+      ["2026-08-06", "Qwen", 20817691, 138079627, 0, 558643, 0, null],
+      ["2026-08-09", "Claude", 42132, 759442952, 38445444, 5035555, 752230742, null],
+      ["2026-08-10", "Claude", 2057, 208992884, 10173317, 883077, 205834035, null],
+      ["2026-08-11", "Claude", 41856, 341007187, 19246848, 3197366, 357527498, null],
+      ["2026-08-12", "Claude", 4421, 201317485, 8965614, 1340257, 203436297, null],
+      ["2026-08-13", "Claude", 9832, 358784071, 18018359, 1227889, 326701027, null],
+      ["2026-08-13", "Qwen", 7278300, 82533040, 0, 862198, 90673538, null],
+      ["2026-08-14", "Claude", 252052, 717134342, 15878777, 3729545, 720426678, null],
+      ["2026-08-14", "Qwen", 6256088, 56734188, 0, 449402, 63439678, null],
+      ["2026-08-15", "Claude", 7274, 107806438, 2726940, 592777, 111133429, null],
+      ["2026-08-15", "Qwen", 2645716, 22602476, 0, 173778, 25421970, null],
+      ["2026-08-16", "Claude", 175, 10676849, 140525, 36302, 4645249, null],
+      ["2026-08-17", "Claude", 10500, 385216882, 3202459, 866021, 371065285, null],
+      ["2026-08-18", "Claude", 8142, 304153419, 3071040, 938912, 289187817, null],
+      ["2026-08-19", "Claude", 193500, 972138653, 19687491, 3431038, 964229946, null],
+      ["2026-08-20", "Claude", 16945, 324040832, 10548713, 1160041, 333919537, null],
+      ["2026-08-21", "Claude", 864, 139688907, 2314174, 458185, 70649527, null],
+      ["2026-08-21", "Qwen", 2174878, 11079074, 0, 210300, 13464252, null],
+      ["2026-08-22", "Claude", 8906, 1099418379, 18019763, 4293010, 331360045, null],
+      ["2026-08-22", "Qwen", 314992, 1424130, 0, 41999, 1781121, null],
+      ["2026-08-24", "Claude", 612, 89827457, 3315708, 330906, 72820876, null],
+      ["2026-08-26", "Qwen", 4906778, 28311378, 0, 824239, 34042395, null],
+      ["2026-08-29", "Claude", 20, 1158635, 111603, 13645, 1283903, null],
+      ["2026-08-29", "Muse", 76280, 373170, 0, 9312, null, 21],
+      ["2026-08-29", "Qwen", 146010, 483078, 0, 33721, 0, null],
+      ["2026-08-30", "Claude", 7366, 653238678, 24345380, 4756713, 528586006, null],
+      ["2026-08-30", "Muse", 3700374, 67718288, 0, 648434, null, 1385],
+      ["2026-08-30", "Qwen", 1404966, 29017233, 0, 189835, 30612034, null],
+      ["2026-08-31", "Muse", 1761958, 21401264, 0, 135224, null, 447],
+      ["2026-08-31", "Qwen", 5099433, 87784680, 0, 553742, 89723959, null],
+      ["2026-09-01", "Claude", 2156, 292145948, 7857403, 1295870, 298392434, null],
+      ["2026-09-01", "Muse", 108110, 531927, 0, 7978, null, 8],
+      ["2026-09-01", "Qwen", 6907504, 112107399, 0, 771230, 105208212, null],
+      ["2026-09-02", "Claude", 610516, 616495980, 17989184, 3693304, 635525291, null],
+      ["2026-09-02", "Qwen", 1722252, 29499521, 0, 451577, 23142452, null],
+      ["2026-09-03", "Claude", 118339, 1278368686, 29797103, 7740414, 1289207729, null],
+      ["2026-09-03", "Muse", 60457, 175669, 0, 1771, null, 6],
+      ["2026-09-03", "Qwen", 469597, 1521128, 0, 86932, 535082, null],
+      ["2026-09-04", "Claude", 1758, 140911909, 3528164, 545267, 125016679, null],
+      ["2026-09-04", "Codex", 8043637, 86764928, 0, 339709, 94987178, null],
+      ["2026-09-04", "Muse", 52303, 289446, 0, 1949, null, 7],
+      ["2026-09-04", "Qwen", 2434019, 32110263, 0, 274219, 16193954, null],
+      ["2026-09-05", "Claude", 38962, 785488869, 13733560, 1995286, 786917612, null],
+      ["2026-09-05", "Codex", 21131835, 422917632, 0, 1571015, 427215254, null],
+      ["2026-09-05", "Direct API", 1031, 0, 0, 9473, null, null],
+      ["2026-09-06", "Claude", 8296, 550045530, 27230084, 869219, 578015367, null],
+      ["2026-09-06", "Codex", 3405113, 96070272, 0, 286531, 99761916, null],
+      ["2026-09-07", "Claude", 6226, 566578308, 15112945, 1166480, 571855240, null],
+      ["2026-09-07", "Direct API", 4174, 0, 0, 3351, null, null],
+      ["2026-09-07", "Muse", 155283, 335993, 0, 4826, null, 13],
+      ["2026-09-08", "Claude", 28368, 538889922, 23829803, 1786530, 534949760, null],
+      ["2026-09-08", "Direct API", 2519, 0, 0, 315, null, null],
+      ["2026-09-08", "Muse", 690187, 13110606, 0, 90056, null, 194],
+      ["2026-09-08", "Qwen", 88072183, 0, 0, 560967, 88633150, null],
+      ["2026-09-09", "Claude", 15714, 1207677971, 30772470, 1518021, 1214074525, null],
+      ["2026-09-09", "Muse", 221648, 1643010, 0, 19255, null, 38],
+      ["2026-09-09", "Qwen", 1728176, 8862941, 0, 51455, 10642572, null],
+      ["2026-09-10", "Claude", 1800, 128406465, 4284751, 807796, 17224426, null],
+      ["2026-09-10", "Direct API", 184364, 0, 0, 101126, null, null],
+      ["2026-09-10", "Qwen", 5059648, 203700736, 0, 1921998, 62705947, null],
+      ["2026-09-11", "Claude", 66, 6503817, 159627, 42639, 6706149, null],
+      ["2026-09-11", "Codex", 202248, 14014592, 0, 28393, 14245233, null],
+      ["2026-09-11", "Direct API", 5374, 0, 0, 42217, null, null],
+      ["2026-09-11", "Qwen", 6484096, 206957824, 0, 1771200, 51080471, null],
+      ["2026-09-12", "Codex", 3643037, 133020672, 0, 549514, 132720496, null],
+      ["2026-09-12", "Direct API", 143805, 0, 0, 76060, null, null],
+      ["2026-09-12", "Qwen", 4242114, 117528064, 0, 1305416, 123075594, null],
+      ["2026-09-13", "Claude", 354, 2192689, 223182, 17208, 1577191, null],
+      ["2026-09-13", "Codex", 4228565, 124859904, 0, 733943, 129679613, null],
+      ["2026-09-13", "Direct API", 1043, 0, 0, 1612, null, null],
+      ["2026-09-13", "Qwen", 2195103, 140251589, 0, 774086, 142327837, null],
+      ["2026-09-14", "Codex", 788336, 34988544, 0, 229440, 36006320, null],
+      ["2026-09-14", "Direct API", 2593, 0, 0, 655, null, null],
+      ["2026-09-15", "Claude", 37614, 1787655350, 111710087, 12945963, 1898837179, null],
+      ["2026-09-15", "Direct API", 383109, 0, 0, 25731, null, null],
+      ["2026-09-15", "Qwen", 691901, 69654784, 0, 488165, 70834850, null],
+      ["2026-09-16", "Direct API", 61996, 0, 0, 44524, null, null],
+      ["2026-09-16", "Qwen", 4379001, 150512790, 0, 753837, 150835624, null],
+      ["2026-09-17", "Direct API", 463932, 0, 0, 228122, null, null],
+      ["2026-09-17", "Qwen", 13632095, 1424433151, 0, 7799578, 7992885, null],
+      ["2026-09-18", "Direct API", 83066, 0, 0, 25774, null, null],
+      ["2026-09-18", "Qwen", 29873766, 1838404096, 0, 5809952, 0, null],
+      ["2026-09-19", "Codex", 3173751, 105417600, 0, 369589, 108960940, null],
+      ["2026-09-19", "Direct API", 312949, 0, 0, 379883, null, null],
+      ["2026-09-19", "Qwen", 12917311, 835627520, 0, 2676345, 0, null],
+      ["2026-09-20", "Direct API", 29041, 0, 0, 31606, null, null],
+      ["2026-09-20", "Qwen", 2347409, 203221504, 0, 593514, 185268870, null],
+      ["2026-09-21", "Codex", 195346, 3803264, 0, 15049, 4013659, null],
+      ["2026-09-21", "Direct API", 32832, 0, 0, 65501, null, null],
+      ["2026-09-22", "Claude", 44150, 178071147, 26753146, 1526767, 199873313, null],
+      ["2026-09-22", "Direct API", 3907556, 0, 0, 374346, null, null],
+      ["2026-09-22", "Qwen", 3705845, 580424960, 0, 1363627, 585494432, null],
+      ["2026-09-23", "Claude", 292, 1297059, 98226, 4816, 1400393, null],
+      ["2026-09-23", "Codex", 2638602, 79591296, 0, 242888, 82442965, null],
+      ["2026-09-23", "Direct API", 21787286, 0, 0, 1637626, null, null],
+      ["2026-09-23", "Qwen", 13125669, 1887948800, 0, 2512236, 1903586705, null],
+      ["2026-09-24", "Claude", 11501, 703533487, 16280114, 3558442, 451581885, null],
+      ["2026-09-24", "Codex", 1200790, 39149184, 0, 114211, 40464185, null],
+      ["2026-09-24", "Direct API", 37619855, 0, 0, 2106213, null, null],
+      ["2026-09-24", "Qwen", 5324299, 957393024, 0, 1632278, 964349601, null],
+      ["2026-09-25", "Claude", 15292, 2262478248, 46629135, 10575367, 2312002620, null],
+      ["2026-09-25", "Direct API", 34672324, 0, 0, 4917100, null, null],
+      ["2026-09-25", "Qwen", 2331839, 586151168, 0, 722112, 589205119, null],
+      ["2026-09-26", "Claude", 38, 5297484, 37886, 22603, 5358011, null],
+      ["2026-09-26", "Codex", 568008, 31900160, 0, 80597, 32548765, null],
+      ["2026-09-26", "Direct API", 28392724, 0, 0, 4299767, null, null],
+      ["2026-09-26", "Qwen", 3766848, 746385408, 0, 1057059, 751209315, null],
+      ["2026-09-27", "Codex", 769432, 45359744, 0, 104237, 46233413, null],
+      ["2026-09-27", "Direct API", 32619589, 0, 0, 4905223, null, null],
+      ["2026-09-27", "Qwen", 804849, 154982912, 0, 161376, 155949137, null],
+      ["2026-09-28", "Direct API", 11186974, 0, 0, 1578214, null, null],
+      ["2026-09-28", "Qwen", 2737391, 761067392, 0, 1274226, 765079009, null],
+      ["2026-09-29", "Claude", 56635, 594558638, 26830528, 5670488, 570640141, null],
+      ["2026-09-29", "Direct API", 11149, 0, 0, 14814, null, null],
+      ["2026-09-30", "Claude", 5582, 518185472, 17125795, 3033193, 536271553, null],
+      ["2026-09-30", "Codex", 10367210, 402752896, 0, 1552246, 414672352, null],
+      ["2026-09-30", "Direct API", 8111, 0, 0, 6486, null, null],
+      ["2026-09-30", "Grok", 2036243, 22022912, 0, 386328, 24445483, null],
+      ["2026-09-30", "Muse", 454093, 1836645, 0, 53638, null, 54],
+      ["2026-09-30", "Qwen", 40452692, 190507776, 0, 2965054, 233925522, null],
+      ["2026-10-01", "Claude", 10296, 859331670, 30108132, 4972810, 799704591, null],
+      ["2026-10-01", "Direct API", 3461, 0, 0, 3828, null, null],
+      ["2026-10-01", "Grok", 198021, 946944, 0, 4185, 1149150, null],
+      ["2026-10-01", "Qwen", 34766732, 127302912, 0, 2198989, 164268633, null],
+      ["2026-10-02", "Claude", 26250, 1885655731, 46474193, 10623598, 1794082858, null],
+      ["2026-10-02", "Direct API", 39985, 0, 0, 34052, null, null],
+      ["2026-10-02", "Grok", 11169324, 57449984, 0, 739289, 69358597, null],
+      ["2026-10-02", "Qwen", 96895187, 403787520, 0, 6382971, 507001015, null],
+      ["2026-10-03", "Claude", 27539, 2964600553, 43874186, 14348607, 2914829260, null],
+      ["2026-10-03", "Codex", 232234, 652032, 0, 17306, 0, null],
+      ["2026-10-03", "Direct API", 4676, 0, 0, 8809, null, null],
+      ["2026-10-03", "Grok", 84728655, 501250560, 0, 9071460, 595050675, null],
+      ["2026-10-03", "Qwen", 55543939, 342552832, 0, 2544309, 400641080, null],
+      ["2026-10-04", "Claude", 11679, 517895254, 36317427, 2790658, 548379599, null],
+      ["2026-10-04", "Codex", 2658353, 100849664, 0, 327801, 103734832, null],
+      ["2026-10-04", "Direct API", 12763, 0, 0, 21243, null, null],
+      ["2026-10-05", "Claude", 150, 8656523, 1149840, 133824, 8786307, null],
+      ["2026-10-05", "Direct API", 35513, 0, 0, 73253, null, null],
+      ["2026-10-05", "Qwen", 316284, 4306944, 0, 27044, 4612365, null],
+      ["2026-10-06", "Claude", 61388, 3761527989, 79018771, 17866902, 2781757756, null],
+      ["2026-10-06", "Direct API", 12902, 0, 0, 3904, null, null],
+      ["2026-10-06", "Grok", 609505, 10210688, 0, 105158, 10925351, null],
+      ["2026-10-06", "Qwen", 75752961, 1504583936, 0, 9149742, 1589486639, null],
+      ["2026-10-07", "Claude", 3300, 472820342, 19279306, 2496351, 358188016, null],
+      ["2026-10-07", "Direct API", 4714, 0, 0, 10318, null, null],
+      ["2026-10-07", "Qwen", 257044376, 773559706, 0, 6148306, 1036752388, null],
+      ["2026-10-08", "Direct API", 3358, 0, 0, 3618, null, null],
+      ["2026-10-09", "Codex", 16439991, 766002688, 0, 2255035, 784697714, null],
+      ["2026-10-09", "Direct API", 5298, 0, 0, 6423, null, null],
+      ["2026-10-09", "Qwen", 144349119, 395094784, 0, 12929958, 516740103, null],
+      ["2026-10-10", "Codex", 19478751, 1019631488, 0, 3382392, 1042492631, null],
+      ["2026-10-10", "Direct API", 3397, 0, 0, 3912, null, null],
+      ["2026-10-10", "Qwen", 2361301, 8713472, 0, 489647, 11564420, null],
+      ["2026-10-11", "Codex", 15794564, 884151936, 0, 2196389, 902142889, null],
+      ["2026-10-11", "Direct API", 2928, 0, 0, 1932, null, null],
+      ["2026-10-12", "Codex", 6561631, 503814784, 0, 1260386, 511636801, null],
+      ["2026-10-12", "Direct API", 23664, 0, 0, 57328, null, null],
+      ["2026-10-12", "Qwen", 44108412, 199739904, 0, 6110872, 245510754, null],
+      ["2026-10-13", "Claude", 75650, 4421287166, 93021599, 21683985, 4532115559, null],
+      ["2026-10-13", "Codex", 16188546, 862796160, 0, 2560049, 880482867, null],
+      ["2026-10-13", "Direct API", 388716, 0, 0, 140108, null, null],
+      ["2026-10-13", "Qwen", 17310810, 95014144, 0, 2502437, 114827391, null],
+      ["2026-10-14", "Claude", 800, 25954825, 1292087, 136559, 27384271, null],
+      ["2026-10-14", "Codex", 613760, 58492544, 0, 180011, 59286315, null],
+      ["2026-10-14", "Direct API", 1892, 0, 0, 2647, null, null],
+      ["2026-10-14", "Qwen", 11319013, 45668352, 0, 2332725, 59320090, null],
+      ["2026-10-15", "Codex", 1685629, 136412672, 0, 288853, 138387154, null],
+      ["2026-10-16", "Codex", 12110788, 1363298176, 0, 2835573, 1378244537, null],
+      ["2026-10-16", "Muse", 2280660, 98439844, 0, 361482, null, 562],
+      ["2026-10-17", "Antigravity unattributed", 11074067, 51614009, 0, 382123, null, null],
+      ["2026-10-17", "Muse", 133040, 472584, 0, 8691, null, 12],
+      ["2026-10-18", "Antigravity unattributed", 10731671, 163340276, 0, 844734, null, null],
+      ["2026-10-18", "Codex", 2313599, 102965504, 0, 408113, 105687216, null],
+      ["2026-10-19", "Antigravity unattributed", 18299648, 422682902, 0, 1769232, null, null],
+      ["2026-10-19", "Codex", 11481720, 1211622912, 0, 1965849, 1225070481, null],
+      ["2026-10-19", "Muse", 7388037, 256636287, 0, 861313, null, 1252],
+      ["2026-10-19", "Qwen", 5127486, 27803136, 0, 1220082, 34150704, null],
+      ["2026-10-20", "Antigravity unattributed", 8272622, 141400660, 0, 1032144, null, null],
+      ["2026-10-20", "Claude", 42956, 1216669814, 16678218, 5608156, 1216572898, null],
+      ["2026-10-20", "Codex", 11173673, 1040777600, 0, 2626989, 1049451663, null],
+      ["2026-10-20", "Direct API", 498825, 0, 0, 341686, null, null],
+      ["2026-10-20", "Grok", 72535, 1664, 0, 379, 74578, null],
+      ["2026-10-20", "Muse", 8410349, 140030882, 0, 1342287, null, 2006],
+      ["2026-10-20", "Qwen", 2473320, 27310336, 0, 341944, 30125600, null],
+      ["2026-10-21", "Antigravity unattributed", 51953373, 1012455948, 0, 4880880, null, null],
+      ["2026-10-21", "Claude", 14448, 2169696396, 43917413, 7420948, 2152378744, null],
+      ["2026-10-21", "Direct API", 60087, 0, 0, 60221, null, null],
+      ["2026-10-21", "Muse", 10353371, 127983025, 0, 1072320, null, 1347],
+      ["2026-10-22", "Antigravity unattributed", 33798979, 515104643, 0, 3161754, null, null],
+      ["2026-10-22", "Claude", 4272, 671297109, 24815331, 2389175, 697287030, null],
+      ["2026-10-22", "Codex", 4831540, 387004800, 0, 722700, 392559040, null],
+      ["2026-10-22", "Direct API", 15401, 0, 0, 18701, null, null],
+      ["2026-10-22", "Muse", 1752483, 75494935, 0, 154434, null, 372],
+      ["2026-10-23", "Antigravity unattributed", 53569393, 1251324342, 0, 5461106, null, null],
+      ["2026-10-23", "Codex", 11306683, 542455808, 0, 1399402, 555161893, null],
+      ["2026-10-23", "Direct API", 10407, 0, 0, 15021, null, null],
+      ["2026-10-23", "Muse", 9328599, 116653591, 0, 492373, null, 895],
+      ["2026-10-23", "Qwen", 25510018, 371378176, 0, 4806088, 401258553, null],
+      ["2026-10-24", "Antigravity unattributed", 22245146, 640755223, 0, 4589174, null, null],
+      ["2026-10-24", "Codex", 3903763, 269546752, 0, 454411, 273904926, null],
+      ["2026-10-24", "Direct API", 7442, 0, 0, 10101, null, null],
+      ["2026-10-24", "Muse", 49321663, 811534558, 0, 6941893, null, 6656],
+      ["2026-10-24", "Qwen", 56281964, 959029248, 0, 14715890, 1030027102, null],
+      ["2026-10-25", "Antigravity unattributed", 31322389, 893660562, 0, 4240079, null, null],
+      ["2026-10-25", "Codex", 29177207, 1914832000, 0, 4288571, 1948297778, null],
+      ["2026-10-25", "Direct API", 29094, 0, 0, 11821, null, null],
+      ["2026-10-25", "Muse", 2737550, 156056572, 0, 379253, null, 866],
+      ["2026-10-25", "Qwen", 25761628, 391189504, 0, 6557299, 423508431, null],
+      ["2026-10-26", "Antigravity unattributed", 43664284, 894235499, 0, 5673350, null, null],
+      ["2026-10-26", "Claude", 470, 114206665, 757210, 379462, 115343807, null],
+      ["2026-10-26", "Codex", 14725786, 926105856, 0, 1113772, 941945414, null],
+      ["2026-10-26", "Direct API", 3312, 0, 0, 3780, null, null],
+      ["2026-10-26", "Muse", 16405639, 460658729, 0, 1733704, null, 3095],
+      ["2026-10-26", "Qwen", 19054492, 283583232, 0, 4014959, 306652683, null],
+      ["2026-10-27", "Antigravity unattributed", 28080300, 684092456, 0, 3334623, null, null],
+      ["2026-10-27", "Claude", 61170, 3411445529, 32503832, 10254904, 3453899931, null],
+      ["2026-10-27", "Direct API", 28604, 0, 0, 7209, null, null],
+      ["2026-10-27", "Muse", 23235747, 467833290, 0, 3019046, null, 3584],
+      ["2026-10-27", "Qwen", 4652061, 62039040, 0, 1779550, 68470651, null],
+      ["2026-10-28", "Antigravity unattributed", 8337254, 244835569, 0, 878795, null, null],
+      ["2026-10-28", "Claude", 12184, 442421865, 1617945, 568230, 444620224, null],
+      ["2026-10-28", "Codex", 8794365, 403857280, 0, 813672, 413465317, null],
+      ["2026-10-28", "Direct API", 3460, 0, 0, 3294, null, null],
+      ["2026-10-29", "Antigravity unattributed", 33835441, 902204666, 0, 4357074, null, null],
+      ["2026-10-29", "Codex", 7706959, 377372928, 0, 946402, 386026289, null],
+      ["2026-10-29", "Direct API", 5824, 0, 0, 5592, null, null],
+      ["2026-10-29", "Muse", 13209151, 836236625, 0, 2040830, null, 4794],
+      ["2026-10-29", "Qwen", 2819249, 31042816, 0, 679575, 34541640, null],
+      ["2026-10-30", "Antigravity unattributed", 15912447, 292672166, 0, 1739153, null, null],
+      ["2026-10-30", "Codex", 4286285, 123216384, 0, 233369, 127736038, null],
+      ["2026-10-30", "Direct API", 37270, 0, 0, 29741, null, null],
+      ["2026-10-30", "Muse", 4346114, 197086763, 0, 419954, null, 1010],
+      ["2026-10-30", "Qwen", 2232691, 29260032, 0, 382434, 31875157, null],
+      ["2026-10-31", "Antigravity unattributed", 12818153, 237306489, 0, 1390329, null, null],
+      ["2026-10-31", "Direct API", 3502, 0, 0, 3588, null, null],
+      ["2026-11-01", "Antigravity unattributed", 10175223, 175163855, 0, 1538000, null, null],
+      ["2026-11-01", "Claude", 174, 11710482, 181672, 42012, 11851214, null],
+      ["2026-11-01", "Direct API", 3090, 0, 0, 1913, null, null],
+      ["2026-11-02", "Antigravity unattributed", 67870727, 1042330553, 0, 6124848, null, null],
+      ["2026-11-02", "Claude", 2878, 401543983, 6108861, 2083126, 408747823, null],
+      ["2026-11-03", "Antigravity unattributed", 64647550, 1595172966, 0, 7776034, null, null],
+      ["2026-11-03", "Claude", 75328, 5566407609, 109563193, 24424497, 5485520349, null],
+      ["2026-11-03", "Direct API", 3606, 0, 0, 3517, null, null],
+      ["2026-11-04", "Antigravity unattributed", 128914537, 2822488130, 0, 13694943, null, null],
+      ["2026-11-04", "Codex", 6846895, 1175193728, 0, 1981044, 1184000656, null],
+      ["2026-11-04", "Direct API", 3586, 0, 0, 3696, null, null],
+      ["2026-11-04", "Qwen", 312915929, 1996165632, 0, 1910629, 2310992190, null],
+      ["2026-11-05", "Antigravity unattributed", 2593851, 50062956, 0, 260557, null, null],
+      ["2026-11-05", "Codex", 9270162, 1602662656, 0, 2936452, 1614869270, null],
+      ["2026-11-05", "Direct API", 3472, 0, 0, 3467, null, null],
+      ["2026-11-05", "Qwen", 29266882, 913356800, 0, 1176811, 943800493, null],
+      ["2026-11-06", "Antigravity unattributed", 1093580, 56535060, 0, 267030, null, null],
+      ["2026-11-06", "Codex", 15457715, 1990995840, 0, 4031271, 2010484826, null],
+      ["2026-11-06", "Direct API", 3529, 0, 0, 3706, null, null],
+      ["2026-11-06", "Grok", 35863304, 251737216, 0, 1766423, 289366943, null],
+      ["2026-11-06", "Muse", 140516, 905464, 0, 10924, null, 23],
+      ["2026-11-06", "Qwen", 151266045, 813538560, 0, 1519644, 966324249, null],
+      ["2026-11-07", "Antigravity unattributed", 10173998, 337830750, 0, 993086, null, null],
+      ["2026-11-07", "Codex", 9137235, 917286400, 0, 2578476, 929002111, null],
+      ["2026-11-07", "Direct API", 3448, 0, 0, 3674, null, null],
+      ["2026-11-07", "Grok", 6414434, 93556992, 0, 375417, 100346843, null],
+      ["2026-11-07", "Muse", 6437344, 666993462, 0, 1203240, null, 4197],
+      ["2026-11-07", "Qwen", 19903456, 233058816, 0, 606898, 253569170, null],
+      ["2026-11-08", "Antigravity unattributed", 58647747, 755173559, 0, 11744882, null, null],
+      ["2026-11-08", "Direct API", 3506, 0, 0, 3530, null, null],
+      ["2026-11-08", "Grok", 51486678, 526915328, 0, 4685084, 583087090, null],
+      ["2026-11-08", "Muse", 5630403, 555049136, 0, 1331926, null, 3090],
+      ["2026-11-08", "Qwen", 23278293, 766734336, 0, 1239687, 791252316, null],
+      ["2026-11-09", "Antigravity unattributed", 37391119, 569187957, 0, 6297034, null, null],
+      ["2026-11-09", "Direct API", 3556, 0, 0, 3906, null, null],
+      ["2026-11-09", "Grok", 195478237, 1352146560, 0, 12214463, 1559839260, null],
+      ["2026-11-09", "Muse", 30240531, 888842143, 0, 4293313, null, 6449],
+      ["2026-11-09", "Qwen", 116803023, 602696704, 0, 1290619, 720790346, null],
+      ["2026-11-10", "Antigravity unattributed", 18723184, 208247897, 0, 2275467, null, null],
+      ["2026-11-10", "Claude", 516, 59603648, 1628962, 426431, 53877956, null],
+      ["2026-11-10", "Direct API", 3501, 0, 0, 3295, null, null],
+      ["2026-11-10", "Grok", 162719027, 1271796352, 0, 8772760, 1443288139, null],
+      ["2026-11-10", "Muse", 3003404, 357939583, 0, 509291, null, 2287],
+      ["2026-11-10", "Qwen", 31972955, 369501056, 0, 603232, 402077243, null],
+      ["2026-11-11", "Antigravity unattributed", 40752923, 312576646, 0, 3783095, null, null],
+      ["2026-11-11", "Claude", 3430, 593246858, 10908279, 2322427, 590289055, null],
+      ["2026-11-11", "Direct API", 3524, 0, 0, 3182, null, null],
+      ["2026-11-11", "Grok", 251623580, 1786276480, 0, 16484408, 2054384468, null],
+      ["2026-11-11", "Qwen", 101149400, 155419520, 0, 382656, 256951576, null],
+      ["2026-11-12", "Claude", 2404, 510856627, 8157585, 1743283, 517111783, null],
+      ["2026-11-12", "Direct API", 3493, 0, 0, 3796, null, null],
+      ["2026-11-12", "Qwen", 145128477, 675464064, 0, 1384118, 821976659, null],
+      ["2026-11-13", "Antigravity unattributed", 1577073, 18373282, 0, 95079, null, null],
+      ["2026-11-13", "Claude", 2994, 750403995, 4392853, 2508104, 739735871, null],
+      ["2026-11-13", "Direct API", 99207, 0, 0, 45313, null, null],
+      ["2026-11-13", "Grok", 323305240, 2239345408, 0, 20676419, 2583327067, null],
+      ["2026-11-13", "Muse", 348186, 175297, 0, 21162, null, 23],
+      ["2026-11-13", "Qwen", 506350907, 3183964544, 0, 2502633, 3692818084, null],
+      ["2026-11-14", "Antigravity unattributed", 2245271, 33322341, 0, 111997, null, null],
+      ["2026-11-14", "Claude", 10606, 1295873828, 25140625, 7576372, 1316488112, null],
+      ["2026-11-14", "Direct API", 3545, 0, 0, 3891, null, null],
+      ["2026-11-14", "Grok", 482726201, 2344121984, 0, 23103073, 2849951258, null],
+      ["2026-11-14", "Qwen", 342356775, 2021395968, 0, 1433685, 2365186428, null],
+      ["2026-11-15", "Antigravity unattributed", 121331365, 1736539809, 0, 19216830, null, null],
+      ["2026-11-15", "Claude", 5732, 780414930, 17570854, 3077723, 788132962, null],
+      ["2026-11-15", "Direct API", 3479, 0, 0, 3583, null, null],
+      ["2026-11-15", "Grok", 68905599, 465840640, 0, 3923178, 538669417, null],
+      ["2026-11-15", "Qwen", 94277973, 535518208, 0, 726102, 630522283, null],
+      ["2026-11-16", "Antigravity unattributed", 172064488, 3056927747, 0, 17473889, null, null],
+      ["2026-11-16", "Claude", 1286, 236408929, 4615385, 734203, 241759803, null],
+      ["2026-11-16", "Direct API", 1093184, 0, 0, 125175, null, null],
+      ["2026-11-16", "Muse", 10015260, 797153938, 0, 1647872, null, 3110],
+      ["2026-11-17", "Antigravity unattributed", 18219861, 97442150, 0, 289892, null, null],
+      ["2026-11-17", "Claude", 12030, 1570712122, 27379628, 7563846, 1587143992, null],
+      ["2026-11-17", "Direct API", 3487, 0, 0, 3513, null, null],
+      ["2026-11-17", "Muse", 16045075, 282288947, 0, 815713, null, 1154],
+      ["2026-11-18", "Claude", 1338, 261769726, 4420685, 617925, 266809674, null],
+      ["2026-11-18", "Direct API", 75000, 0, 0, 10143, null, null],
+      ["2026-11-18", "Muse", 6886237, 52056939, 0, 98691, null, 149],
+      ["2026-11-19", "Claude", 4588, 551375401, 9033929, 2552382, 554278443, null],
+      ["2026-11-19", "Direct API", 248165, 0, 0, 72680, null, null],
+      ["2026-11-19", "Qwen", 231687166, 1370598016, 0, 2373614, 1604658796, null],
+      ["2026-11-20", "Claude", 2504, 577915996, 7598823, 1148010, 567887517, null],
+      ["2026-11-20", "Direct API", 11877, 0, 0, 6539, null, null],
+      ["2026-11-20", "Grok", 105489287, 585438464, 0, 5451208, 696378959, null],
+      ["2026-11-20", "Qwen", 189547290, 1387256960, 0, 2536908, 1579341158, null],
+      ["2026-11-21", "Claude", 13290, 1609109834, 28975305, 10082581, 1587791063, null],
+      ["2026-11-21", "Grok", 28399201, 591635328, 0, 3965310, 623999839, null],
+      ["2026-11-21", "Qwen", 232859619, 1489753600, 0, 2990558, 1725603777, null],
+      ["2026-11-22", "Claude", 2296, 349734787, 6331756, 1222220, 356204657, null],
+      ["2026-11-22", "Direct API", 12672, 0, 0, 232577, null, null],
+      ["2026-11-22", "Grok", 14640796, 275505152, 0, 1798840, 291944788, null],
+      ["2026-11-22", "Qwen", 294290061, 1116275456, 0, 1617315, 1412182832, null],
+      ["2026-11-23", "Claude", 1940, 289256877, 4435284, 1152548, 293430129, null],
+      ["2026-11-23", "Direct API", 763155, 0, 0, 2854427, null, null],
+      ["2026-11-23", "Gemini", 420924, 670514, 0, 47852, null, null],
+      ["2026-11-23", "Grok", 37948960, 665776640, 0, 4492687, 708218287, null],
+      ["2026-11-23", "Qwen", 284720167, 1613453312, 0, 2458054, 1900631533, null],
+      ["2026-11-24", "Claude", 4378, 742547521, 5208304, 1182983, 717666541, null],
+      ["2026-11-24", "Direct API", 276814, 0, 0, 3473037, null, null],
+      ["2026-11-24", "Gemini", 169958, 1208885, 0, 24361, null, null],
+      ["2026-11-24", "Grok", 18313170, 377283456, 0, 2921153, 398517779, null],
+      ["2026-11-24", "Muse", 23904274, 998143240, 0, 1296709, null, 2427],
+      ["2026-11-24", "Qwen", 137606836, 2746503462, 0, 3355270, 2887465568, null],
+      ["2026-11-25", "Claude", 5830, 1100057483, 10408116, 2449496, 1078238797, null],
+      ["2026-11-25", "Direct API", 210413, 0, 0, 225649, null, null],
+      ["2026-11-25", "Muse", 6970674, 82059468, 0, 107356, null, 274],
+      ["2026-11-25", "Qwen", 257542264, 4082359035, 0, 7364358, 4347265657, null],
+      ["2026-11-26", "Claude", 3464, 626185913, 19820537, 1745747, 618319347, null],
+      ["2026-11-26", "Gemini", 1054657, 2795000, 0, 69538, null, null],
+      ["2026-11-26", "Qwen", 239536368, 1981617218, 0, 6363834, 2227517420, null],
+      ["2026-11-27", "Claude", 2528, 592220138, 11051414, 1592850, 495613609, null],
+      ["2026-11-27", "Qwen", 142895067, 624914259, 0, 3161477, 770970803, null],
+      ["2026-11-28", "Claude", 266, 80036825, 4920018, 215008, 83403146, null],
+      ["2026-11-28", "Direct API", 4189, 0, 0, 6731, null, null],
+      ["2026-11-28", "Grok", 24106911, 223896960, 0, 1162388, 249166259, null],
+      ["2026-11-28", "Qwen", 45185609, 34034886, 0, 698096, 79918591, null],
+      ["2026-11-29", "Claude", 2374, 380196343, 4165610, 1673193, 384571433, null],
+      ["2026-11-29", "Direct API", 67173, 0, 0, 106111, null, null],
+      ["2026-11-29", "Grok", 119450011, 1063504256, 0, 7142867, 1190097134, null],
+      ["2026-11-29", "Qwen", 34041711, 48482015, 0, 661633, 83185359, null],
+      ["2026-11-29", "Separate Codex profiles", 86541, 147529396, 4047330, 422339, 152055175, null],
+      ["2026-11-30", "Claude", 7364, 755927514, 6957479, 2338569, 756085909, null],
+      ["2026-11-30", "Direct API", 565834, 0, 0, 1238316, null, null],
+      ["2026-11-30", "Grok", 126198456, 1367393152, 0, 10181685, 1503773293, null],
+      ["2026-11-30", "Qwen", 34183474, 156473799, 0, 1396704, 192053977, null],
+      ["2026-11-30", "Separate Codex profiles", 250506, 655462918, 17104593, 2010964, 674828981, null],
+      ["2026-12-01", "Claude", 5002, 647853533, 4967838, 1566353, 629561292, null],
+      ["2026-12-01", "Direct API", 474969, 0, 0, 452235, null, null],
+      ["2026-12-01", "Grok", 96628730, 736700416, 0, 5508681, 838837827, null],
+      ["2026-12-01", "Muse", 5296311, 124555553, 0, 188938, null, 708],
+      ["2026-12-01", "Qwen", 35699278, 195391978, 0, 1669272, 232760528, null],
+      ["2026-12-01", "Separate Codex profiles", 198238, 439302713, 11666909, 1156660, 452324520, null],
+      ["2026-12-02", "Claude", 9380, 999980191, 8837905, 2782573, 987986677, null],
+      ["2026-12-02", "Direct API", 131130, 0, 0, 130389, null, null],
+      ["2026-12-02", "Gemini", 1031465, 572554, 0, 125746, null, null],
+      ["2026-12-02", "Muse", 11833767, 273885928, 0, 230108, null, 562],
+      ["2026-12-02", "Qwen", 54213157, 296040282, 0, 2517478, 352770917, null],
+      ["2026-12-02", "Separate Codex profiles", 669680, 1758801544, 42613598, 5210715, 1807295537, null],
+      ["2026-12-03", "Claude", 2862, 366088907, 5548278, 857969, 365010107, null],
+      ["2026-12-03", "Direct API", 161249, 0, 0, 352196, null, null],
+      ["2026-12-03", "Muse", 6840596, 306066515, 0, 320559, null, 651],
+      ["2026-12-03", "Qwen", 10268161, 55763000, 0, 437138, 66468299, null],
+      ["2026-12-03", "Separate Codex profiles", 130326, 318304433, 10144680, 1262812, 329842251, null],
+      ["2026-12-04", "Claude", 756, 92515279, 4063562, 316020, 87509741, null],
+      ["2026-12-04", "Direct API", 10254, 0, 0, 17456, null, null],
+      ["2026-12-04", "Muse", 6317160, 131324221, 0, 180353, null, 320],
+      ["2026-12-05", "Claude", 1140, 136813728, 2170771, 395019, 135373710, null],
+      ["2026-12-05", "Direct API", 22944, 0, 0, 36698, null, null],
+      ["2026-12-05", "Grok", 39178913, 329419136, 0, 2675105, 371273154, null],
+      ["2026-12-05", "Muse", 4260415, 51736484, 0, 54159, null, 97],
+      ["2026-12-06", "Claude", 350, 32528787, 374586, 59356, 32963079, null],
+      ["2026-12-06", "Grok", 18617595, 80238848, 0, 553001, 99409444, null],
+      ["2026-12-07", "Claude", 3000, 291634031, 11916429, 3677699, 306745953, null],
+      ["2026-12-07", "Direct API", 23824, 0, 0, 17992, null, null],
+      ["2026-12-07", "Muse", 21158682, 940721885, 0, 645087, null, 2054],
+      ["2026-12-07", "Qwen", 16295491, 61887380, 0, 507514, 78690385, null],
+      ["2026-12-08", "Claude", 4792, 577710516, 9600608, 3705419, 589631715, null],
+      ["2026-12-08", "Muse", 3942418, 15256758, 0, 14909, null, 34],
+      ["2026-12-09", "Claude", 6478, 701655090, 12621585, 4849848, 685896759, null],
+      ["2026-12-09", "Direct API", 15220, 0, 0, 9930, null, null],
+      ["2026-12-09", "Gemini", 65786, 0, 0, 15193, null, null],
+      ["2026-12-09", "Muse", 5100605, 4835232, 0, 7023, null, 17],
+      ["2026-12-10", "Claude", 4764, 622387682, 9101814, 3892787, 591033959, null],
+      ["2026-12-10", "Direct API", 35069, 0, 0, 20411, null, null],
+      ["2026-12-10", "Gemini", 134270, 99941, 0, 24317, null, null],
+      ["2026-12-10", "Muse", 1571123, 72187637, 0, 37710, null, 122],
+      ["2026-12-11", "Direct API", 5412, 0, 0, 27993, null, null],
+      ["2026-12-11", "Gemini", 118012, 0, 0, 10275, null, null],
+      ["2026-12-11", "Muse", 59245, 57204, 0, 475, null, 2],
+      ["2026-12-11", "Qwen", 34259516, 244117248, 0, 616286, 278993050, null],
+      ["2026-12-12", "Direct API", 636, 0, 0, 1316, null, null],
+      ["2026-12-12", "Gemini", 807422, 1129619, 0, 49114, null, null],
+      ["2026-12-12", "Qwen", 56463109, 435115776, 0, 1034819, 492613704, null],
+      ["2026-12-13", "Grok", 63476, 65920, 0, 528, 129924, null],
+      ["2026-12-13", "Qwen", 50779763, 517243136, 0, 1891112, 569914011, null],
+      ["2026-12-14", "Antigravity unattributed", 3071938, 55200097, 0, 464672, null, null],
+      ["2026-12-14", "Direct API", 15752, 0, 0, 25724, null, null],
+      ["2026-12-15", "Antigravity unattributed", 34554545, 589780437, 0, 5111188, null, null],
+      ["2026-12-15", "Codex", 113932, 0, 0, 68, 114000, null],
+      ["2026-12-15", "Direct API", 57594, 0, 0, 58403, null, null],
+      ["2026-12-15", "Gemini", 218653, 454410, 0, 6927, null, null],
+      ["2026-12-15", "Qwen", 964663, 2507648, 0, 12702, 3485013, null],
+      ["2026-12-16", "Antigravity unattributed", 23208844, 590460410, 0, 3539686, null, null],
+      ["2026-12-16", "Direct API", 207, 0, 0, 597, null, null],
+      ["2026-12-17", "Antigravity unattributed", 20899091, 514742264, 0, 2794093, null, null],
+      ["2026-12-17", "Direct API", 429, 0, 0, 4557, null, null],
+      ["2026-12-17", "Gemini", 371166, 2206852, 0, 50423, null, null],
+      ["2026-12-18", "Antigravity Claude", 2333091, 43150238, 0, 206854, null, null],
+      ["2026-12-18", "Antigravity unattributed", 7866618, 134392748, 0, 854281, null, null],
+      ["2026-12-18", "Grok", 405489, 774912, 0, 9413, 1189814, null],
+      ["2026-12-18", "Muse", 3131697, 83803509, 0, 129210, null, 420],
+      ["2026-12-18", "Qwen", 12527077, 551626496, 0, 440635, 564594208, null],
+      ["2026-12-19", "Direct API", 4369, 0, 0, 15282, null, null],
+      ["2026-12-19", "Muse", 790684, 6310694, 0, 30463, null, 80],
+      ["2026-12-20", "Muse", 1334435, 73308016, 0, 71853, null, 403],
+      ["2026-12-21", "Muse", 6957870, 550266593, 0, 293484, null, 2013],
+      ["2026-12-22", "Direct API", 9763, 0, 0, 14114, null, null],
+      ["2026-12-22", "Gemini", 39591731, 866053146, 0, 4055627, null, null],
+      ["2026-12-22", "Muse", 5429151, 406008541, 0, 243731, null, 1412],
+      ["2026-12-23", "Claude", 2008, 216081427, 12000282, 2088949, 229915291, null],
+      ["2026-12-23", "Codex", 187942, 1935559, 0, 8927, 2132428, null],
+      ["2026-12-23", "Direct API", 236650, 0, 0, 86683, null, null],
+      ["2026-12-23", "Gemini", 45869291, 1127849249, 0, 7445545, null, null],
+      ["2026-12-23", "Muse", 3390649, 182588684, 0, 176448, null, 678],
+      ["2026-12-24", "Claude", 8118, 782173716, 55843815, 7709810, 827121772, null],
+      ["2026-12-24", "Codex", 13282853, 1167452598, 0, 2986606, 1179728511, null],
+      ["2026-12-24", "Direct API", 5663, 0, 0, 11845, null, null],
+      ["2026-12-24", "Gemini", 7746129, 228785591, 0, 1249720, null, null],
+      ["2026-12-25", "Antigravity Claude", 554513, 11205241, 0, 46933, null, null],
+      ["2026-12-25", "Claude", 9090, 773419624, 78587164, 8591716, 814073803, null],
+      ["2026-12-25", "Direct API", 26512, 0, 0, 205044, null, null],
+      ["2026-12-25", "Gemini", 20783635, 365545146, 0, 3036779, null, null],
+      ["2026-12-25", "Grok", 308499, 34304, 0, 27377, 139059, null],
+      ["2026-12-26", "Antigravity Claude", 1730626, 39617312, 0, 116044, null, null],
+      ["2026-12-26", "Claude", 7508, 692097243, 85007452, 6610590, 772479232, null],
+      ["2026-12-26", "Codex", 9758707, 915173302, 0, 2268503, 927200512, null],
+      ["2026-12-26", "Direct API", 4021, 0, 0, 24089, null, null],
+      ["2026-12-26", "Gemini", 28288246, 566351908, 0, 4159549, null, null]
+    ],
+    "workspace": {
+      "columns": [
+        "original_root",
+        "descendant",
+        "muse_root_or_descendant",
+        "predecessor_workspaces",
+        "general_or_temporary",
+        "other_paths",
+        "no_usable_workspace"
+      ],
+      "by_source": {
+        "Muse": [
+          0,
+          0,
+          11282362011,
+          0,
+          3843235,
+          604716473,
+          253113593
+        ],
+        "Claude": [
+          66082058521,
+          3063800414,
+          0,
+          4319803540,
+          361351,
+          1311211375,
+          0
+        ],
+        "Qwen": [
+          49955117309,
+          435729,
+          0,
+          0,
+          4681599656,
+          328307676,
+          0
+        ],
+        "Grok": [
+          19676339879,
+          0,
+          0,
+          0,
+          0,
+          231121,
+          0
+        ],
+        "Codex": [
+          22731896398,
+          0,
+          0,
+          0,
+          1187284,
+          62322652,
+          0
+        ],
+        "Separate Codex profiles": [
+          3416346464,
+          30431,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "Gemini": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3330765126
+        ],
+        "Antigravity unattributed": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          24478016857
+        ],
+        "Antigravity Claude": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          98960852
+        ],
+        "Direct API": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          209598253
+        ]
+      },
+      "totals": [
+        161861758571,
+        3064266574,
+        11282362011,
+        4319803540,
+        4686991526,
+        2306789297,
+        28370454681
+      ],
+      "kpf_root_or_descendant": 176208387156,
+      "rule": "A client record occupies exactly one bucket. Original directory flags are preserved in daily rows. The broader match includes nested paths and Muse session roots. Earlier workspaces and name variants stay separate. A path does not identify a task.",
+      "tool_context": {
+        "columns": [
+          "only_kpf_paths",
+          "kpf_and_other_paths",
+          "other_paths_only",
+          "no_matched_path"
+        ],
+        "by_source": {
+          "Antigravity unattributed": [
+            2458924770,
+            17717359213,
+            4256478762,
+            45254112
+          ],
+          "Antigravity Claude": [
+            0,
+            93267354,
+            5693498,
+            0
+          ],
+          "Gemini": [
+            315646702,
+            2945376170,
+            16019953,
+            53722301
+          ]
+        },
+        "totals": [
+          2774571472,
+          20756002737,
+          4278192213,
+          98976413
+        ],
+        "rule": "Separate view within Antigravity only. No change to the workspace counts."
+      }
+    }
   }
 }

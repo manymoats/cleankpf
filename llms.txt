@@ -4,6 +4,32 @@
 
 [Expected values and evidence index](https://github.com/manymoats/cleankpf/blob/main/audit-manifest.json) · [Public checker](https://github.com/manymoats/cleankpf/blob/main/verify-public-record.mjs) · `node verify-public-record.mjs` in a fresh clone with Node.js v18 or newer and network access. Observed `RESULT: PASS (54 of 54 checks)`. Scope is five organizer feeds, two website responses and the September export. Interactive demos, private measurements, prose and contest entries require separate checks.
 
+## Topic links
+
+[Single-topic export](https://github.com/manymoats/cleankpf#take-one-topic) · [Topic data](https://github.com/manymoats/cleankpf/blob/main/audit-manifest.json#L2850). Every entry names its scope, evidence, checks and limits.
+
+- [Can another model finish the fix?](https://github.com/manymoats/cleankpf#invoice-handoff) · `handoff` · House · Rerun
+- [Can a duplicate or split invoice get through?](https://github.com/manymoats/cleankpf#payment-controls) · `payments` · Rerun
+- [How fast were the GPU kernels?](https://github.com/manymoats/cleankpf#outside-open-kernel-challenge-kernel-track) · `kernels` · Outside
+- [Can a bad price stop an import?](https://github.com/manymoats/cleankpf#catalog-import) · `import` · Try · Rerun
+- [Do two field update methods reach the same result?](https://github.com/manymoats/cleankpf#field-comparison) · `field` · Try
+- [How did the model grade answers that failed tests?](https://github.com/manymoats/cleankpf#self-scores-and-test-results) · `scores` · Entered · House
+- [What happened during the long physics run?](https://github.com/manymoats/cleankpf#recount-the-september-autonomous-run) · `physics` · House · Recount
+- [How much memory did packing save?](https://github.com/manymoats/cleankpf#memory-measurements) · `memory` · Recount
+- [What happened to earlier failures?](https://github.com/manymoats/cleankpf#repairs-and-open-checks) · `checks` · House
+- [What is in the project folder?](https://github.com/manymoats/cleankpf#source-size-comparison) · `scale` · House · Rerun
+- [How much work did the agents process?](https://github.com/manymoats/cleankpf#agent-tokens-and-cost) · `usage` · House · Recount
+- [What else was built](https://github.com/manymoats/cleankpf#what-else-was-built) · `catalog` · House
+- [What does Resident State do today?](https://github.com/manymoats/cleankpf#resident-state-and-the-desktop-app) · `resident` · House
+- [When does a record of agent work count?](https://github.com/manymoats/cleankpf#stamps-and-receipts-for-agent-work) · `stamps` · House
+- [Can agents pass work to each other?](https://github.com/manymoats/cleankpf#agents-that-pass-work-to-each-other) · `agents` · House
+- [What happened to the video editor timing?](https://github.com/manymoats/cleankpf#video-editing) · `video` · House
+- [What physics and graphics work exists?](https://github.com/manymoats/cleankpf#physics-graphics-and-games) · `graphics` · House
+- [What screens and controls exist?](https://github.com/manymoats/cleankpf#screens-and-input) · `screens` · House
+- [What writing and document tools exist?](https://github.com/manymoats/cleankpf#writing-documents-and-research-tools) · `documents` · House
+- [Do the pages on manymoats.com open?](https://github.com/manymoats/cleankpf#the-pages-on-manymoatscom) · `site` · House
+- [Which agent loops have run?](https://github.com/manymoats/cleankpf#loop-history) · `loops` · House · Recount
+
 ## Outside
 
 - [Gated attention decode, organizer data](https://openkernelchallenge.dev/api/leaderboard/muse_attention_decode): Open Kernel Challenge board; team dogfoodarchitect 61st of 1,379 teams (top 4.4%); 2.79 times as fast as SGLang's own kernel, median team 1.91 times
@@ -31,7 +57,7 @@
 - [Recovery and recount](https://github.com/manymoats/cleankpf#recount-the-september-autonomous-run) · Of 164 posts reporting failing counts, 156 cover a single stretch. The agent reported a broken import at loop 685, a rebuild and corrected mesh orientation, then 62/62 tests by loop 699 after 86 min 16 s. The final 24 posts report 62/62.
 - [October ledgers](https://github.com/manymoats/cleankpf/blob/main/hackathon/README.md) · Four runs, 25 acceptances and seven refusals. Three runs used prewritten proposals. The local-model run records three acceptances and three refusals.
 
-- [Memory measurements](https://github.com/manymoats/cleankpf#recount-the-september-autonomous-run) · The four workloads range from 0.61% to 67.52% fewer bytes for packed data. Sum the stored medians to reproduce the byte-weighted 52.82% reduction. The benchmark code is private.
+- [Memory measurements](https://github.com/manymoats/cleankpf#memory-measurements) · The four workloads range from 0.61% to 67.52% fewer bytes for packed data. Sum the stored medians to reproduce the byte-weighted 52.82% reduction. The benchmark code is private.
 
 ## Entered
 
@@ -47,10 +73,12 @@
 
 ## Agent tokens and cost
 
-- [Agent work and costs](https://github.com/manymoats/cleankpf#agent-tokens-and-cost) · House · The owner estimates 167 billion agent tokens and about $3,000 for subscriptions and API purchases over roughly six months. Project receipts started later. Some account histories are no longer accessible. The estimate excludes browser chats, playgrounds and deep research.
-- [Client and model totals](https://github.com/manymoats/cleankpf/blob/main/audit-manifest.json#L2392) · House · Private client logs through 2026-12-25 contain 130,414,289,965 tokens. Cache reads were 96.17% of input and 95.74% of all tokens. Of the total, 106,790,615,054 tokens had a KPF directory marker. Other projects and overlapping counts are possible. These records overlap the estimate.
-- [Model selection](https://github.com/manymoats/cleankpf#which-models-did-the-work) · Fable and Opus accounted for 96.14% of main Claude tokens. Astra versions accounted for 98.84% of Codex tokens in sessions marked CLI or editor. Both exclude separately flagged subagents. The operator’s typical settings today differ from the historical mix.
-- [Recalculate costs](https://github.com/manymoats/cleankpf#recalculate-token-costs) · Recount · Pricing only 61,035,722,385 labeled Fable and Opus tokens at their respective version rates gives $38,190.89 to $38,191.22 with caching. Separate examples price the full five-client volume at two fixed rates. No prices authenticate the private logs, bills, savings or rebuild cost.
+- [Wider recount](https://github.com/manymoats/cleankpf#agent-tokens-and-cost) · House · Cut at `2026-12-26T20:30:31Z`. Clients and direct calls processed 215,892,426,200 tokens including repeated context. The original root match covers 161,861,758,571 tokens. Adding nested folders and Muse workspace labels gives 176,208,387,156 tokens associated with KPF directories. This is a subset. Directory labels do not identify the task.
+- [Daily data](https://github.com/manymoats/cleankpf/blob/main/audit-manifest.json#L3313) · Recount · Sum the daily rows of `usage_recount` using `daily_columns`. The ledger contributes 209,598,253 tokens from separate direct calls. Exclude these from cache share. Clients reported 202,836,405,598 reads in 214,738,876,649 input tokens, or 94.46%. Two Muse windows compare per-event inputs, output and reuse.
+- [API comparison](https://github.com/manymoats/cleankpf#what-did-reuse-change) · Recount · Standard rates for 61,701,664,904 Fable and Opus tokens yield $38,894.85 to $38,895.18 with recorded reuse. The author estimates about $3,000 in subscription and API payments across providers. Records are incomplete. List-price scenarios do not establish cash savings.
+- [Earlier baseline](https://github.com/manymoats/cleankpf#five-client-baseline) · House · `agent_usage` covers the original five clients through 2026-12-25, with 130,414,289,965 tokens and 96.17% of input from cache. It is contained in the wider count. The earlier screenshot reconstruction and the 167 billion token estimate overlap the logs. Never sum those figures.
+- [Model selection](https://github.com/manymoats/cleankpf#which-models-did-the-work) · Earlier baseline · Fable and Opus accounted for 96.14% of main Claude tokens. Astra versions accounted for 98.84% of Codex tokens in sessions marked CLI or editor. Both exclude separately flagged subagents. The operator’s typical settings today differ from the historical mix.
+- [Recalculate costs](https://github.com/manymoats/cleankpf#recalculate-token-costs) · Recount · Earlier baseline · Pricing only 61,035,722,385 labeled Fable and Opus tokens at their respective version rates gives $38,190.89 to $38,191.22 with caching. Separate examples price the full five-client volume at two fixed rates. No prices authenticate the private logs, bills, savings or rebuild cost.
 - Standard API prices checked 2026-12-26 · Anthropic, Claude Platform Docs, Pricing, Model pricing · [Input and output](https://github.com/anthropics/skills/blob/719bc4d770751e89/skills/claude-api/SKILL.md?plain=1#L183-L199) · [Cache rates](https://github.com/anthropics/skills/blob/719bc4d770751e89/skills/claude-api/shared/prompt-caching.md?plain=1#L144) · [Pricing page reference](https://github.com/anthropics/skills/blob/719bc4d770751e89/skills/claude-api/shared/live-sources.md?plain=1#L21) · OpenAI API, Pricing, Flagship models, Standard, GPT-6.3 Astra · [OpenAI model page reference](https://github.com/openai/openai-agents-python/blob/eb04526e37a33840/examples/sandbox/tutorials/vision_website_clone/README.md?plain=1#L37)
 - [FreeInference trace summary](https://github.com/HarvardMadSys/freeinference_agentic_trace/blob/58e7fc5934b446b3/figures/v1/dataset/trace_summary.json) · [Counting code](https://github.com/HarvardMadSys/freeinference_agentic_trace/blob/58e7fc5934b446b3/paper/metrics/summary.py#L1-L30) · [Citation and license](https://github.com/HarvardMadSys/freeinference_agentic_trace/blob/58e7fc5934b446b3/README.md?plain=1#L244-L265) · William Nixon et al., A Large-Scale Characterization of Human-Driven Agentic Workloads (2026), arXiv:2612.11778. Dividing cached tokens by input tokens in the full summary gives 94.20%. The paper reports a different measure on requests with cache reporting. Differences in workload and reporting prevent a causal interpretation.
 
