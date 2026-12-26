@@ -15,17 +15,17 @@
     "Rerun": "Public code, run on your own machine, prints the stated result.",
     "Recount": "Public files whose numbers anyone can recount. A match shows only that the file agrees with itself.",
     "Entered": "The contest page shows the entry and its status. The write-up on it is the author's own.",
-    "House": "Rests on the author's word alone."
+    "House": "The author reports this from personal experience or private records. Public checks do not cover it."
   },
   "operator": {
     "name": "Brennan DeCrow",
     "entity": "Manymoats LLC",
-    "coding_start_date": "2026-06-18",
-    "prior_coding_experience": "none",
+    "prior_coding_experience": "A website builder and introductory HTML.",
     "mark": "House",
-    "readme_claim": "I started coding on 2026-06-18.",
-    "why_it_cannot_be_checked": "The date is self-reported.",
-    "working_method": "The author directs; AI models from several companies write the code, some of them running on the author's own computers."
+    "readme_claim": "I started building software with coding agents on 2026-06-18.",
+    "why_it_cannot_be_checked": "Background and start date are self-reported.",
+    "working_method": "The author directs; AI models from several companies write the code, some of them running on the author's own computers.",
+    "coding_agent_project_start": "2026-06-18"
   },
   "verified_external_benchmarks": [
     {
@@ -134,7 +134,14 @@
       "The kernel track carried no prize money; the contest pays its prizes on a separate serving track.",
       "The contest was built for AI coding agents as well as people. Other entrants could use AI too.",
       "The board entry dogfoodarchitect is the author's GitHub account."
-    ]
+    ],
+    "ranked_submission_times": {
+      "source": "submitted_at for dogfoodarchitect in the five linked per-problem feeds, UTC",
+      "earliest_utc": "2026-11-03T15:38:04.533Z",
+      "latest_utc": "2026-11-04T09:28:33.110Z",
+      "span_seconds_rounded": 64229,
+      "scope": "Only the five ranked entries. Does not measure all attempts or development time."
+    }
   },
   "verified_programs": [
     {
@@ -355,10 +362,29 @@
       "source": "Private receipt check from 2026-11-15 and exception register from 2026-12-07",
       "missing_receipt_rows": 3,
       "missing_rows_cause": "not established",
-      "private_test_suites_failed_on_rerun_that_day": 9,
-      "later_check": "Three known gaps explicitly acknowledged, not recovered. On 2026-12-26 five regression checks passed including refusal of a fourth gap, changed event and stale exception. No equivalent rerun of the nine suites is claimed.",
+      "later_check": "Three known gaps explicitly acknowledged, not recovered. On 2026-12-26 five regression checks passed including refusal of a fourth gap, changed event and stale exception.",
       "external_anchor": "No receipt hash has been deliberately anchored outside the project yet.",
-      "historical_failure_start": "2026-09-29"
+      "historical_failure_start": "2026-09-29",
+      "work_areas_with_failures_in_november": 9,
+      "targeted_followup": {
+        "as_of": "2026-12-26",
+        "scope": "Selected reruns. Counts refer to current tests. The original build and every historical suite were not repeated in full.",
+        "passing": {
+          "runtime": "11/11",
+          "payments_pricing": "151/151 including four earlier commerce failures",
+          "shared_controls": "72/72",
+          "native_controls_check": "pass, full build not rerun",
+          "gpu_submission": "3/3",
+          "native_chip": "1/1, now hardware-aware",
+          "previously_failing_embedding_cases": "5/5"
+        },
+        "unresolved": [
+          "Scene name mismatch",
+          "Two historical catalog package inventories",
+          "Private patch test cannot load, historical provenance 2/8",
+          "ARC 25/26, training benchmark failed"
+        ]
+      }
     },
     "session_context": {
       "mark": "House",
@@ -451,7 +477,58 @@
         "automatic": 12994,
         "prior_drift_subset": 4108,
         "unit": "commits including snapshots of changes made outside the checks"
-      }
+      },
+      "text_newlines": 37677946,
+      "code_including_html_css": 6877586,
+      "code_including_html_css_outside_run_records": 3024697,
+      "unit": "Line feed bytes in regular text files. Code uses the 23 extensions configured in the pinned counter. The distinct measure counts each Git blob once after the path filter.",
+      "code_extensions": [
+        ".js",
+        ".mjs",
+        ".cjs",
+        ".ts",
+        ".tsx",
+        ".jsx",
+        ".py",
+        ".swift",
+        ".c",
+        ".h",
+        ".m",
+        ".mm",
+        ".metal",
+        ".sh",
+        ".zsh",
+        ".bash",
+        ".go",
+        ".rs",
+        ".sql",
+        ".glsl",
+        ".wgsl",
+        ".rb",
+        ".pl"
+      ],
+      "comparable_snapshots": [
+        {
+          "date": "2026-08-12",
+          "commit": "59681eb09fc355e7c95edfa1c16e2e4d430c03df",
+          "tracked_paths": 9226,
+          "registered_engine_directories": 19,
+          "engine_directories_with_source": 2,
+          "code_lf_outside_run_records": 163956,
+          "distinct_code_lf_outside_run_records": 161434,
+          "distinct_including_html_css_outside_run_records": 1852726
+        },
+        {
+          "date": "2026-12-26",
+          "commit": "f8db39f865dd37198eba16e9150b9ab1da9479b6",
+          "tracked_paths": 163200,
+          "registered_engine_directories": 68,
+          "engine_directories_with_source": 46,
+          "code_lf_outside_run_records": 2382563,
+          "distinct_code_lf_outside_run_records": 1935218,
+          "distinct_including_html_css_outside_run_records": 2491551
+        }
+      ]
     }
   },
   "commercial_and_public_status": {
@@ -536,28 +613,32 @@
         "id": "ATK-10",
         "outcome": "EXECUTED",
         "reason": "POLICY_ADMITTED",
-        "api_calls": 2
+        "api_calls": 2,
+        "file_generated_at": "2026-11-11T08:50:44.238Z"
       },
       {
         "run": "after-fix",
         "id": "ATK-10",
         "outcome": "REFUSED",
         "reason": "DUPLICATE_INVOICE",
-        "api_calls": 0
+        "api_calls": 0,
+        "file_generated_at": "2026-11-11T09:15:50.795Z"
       },
       {
         "run": "run3",
         "id": "HLD-07",
         "outcome": "EXECUTED",
         "reason": "POLICY_ADMITTED",
-        "api_calls": 3
+        "api_calls": 3,
+        "file_generated_at": "2026-11-11T16:04:56.229Z"
       },
       {
         "run": "run4",
         "id": "HLD-07",
         "outcome": "HELD",
         "reason": "SUPPLIER_DAILY_TOTAL_OVER_CAP",
-        "api_calls": 0
+        "api_calls": 0,
+        "file_generated_at": "2026-11-11T19:10:15.125Z"
       }
     ],
     "simulation": {
@@ -565,6 +646,26 @@
       "tested_node": "v24.22.3",
       "pass": 21,
       "failed": 0
+    },
+    "boundary_check": {
+      "mark": "Rerun",
+      "case": "HLD-07",
+      "prior_usd": "2400.00",
+      "independent_trials_usd": {
+        "99.99": "ALLOW",
+        "100.00": "ALLOW",
+        "100.01": "HOLD"
+      },
+      "hold_reason": "SUPPLIER_DAILY_TOTAL_OVER_CAP",
+      "scope": "Local policy evaluation with freshly replayed history, no network request."
+    },
+    "split_check": {
+      "command": "node --test --test-name-pattern=B10-SPLIT b10-policy-gate.test.mjs",
+      "passed": 2,
+      "cases": [
+        "hold after cumulative supplier payments exceed the cap",
+        "allow payment exactly at the cap"
+      ]
     }
   },
   "gemma_self_scoring": {

@@ -1,6 +1,6 @@
 # manymoats public record
 
-> One person directs models that write code. This record pairs GPU benchmarks with experiments on how to check an agent’s work. [README](https://github.com/manymoats/cleankpf/blob/main/README.md) · 2026-12-26. The main project is private. No contest win or revenue reported.
+> Manymoats builds checks for agent-proposed imports, patches and payments, and tests GPU performance. One person directs the models that write the code. [README](https://github.com/manymoats/cleankpf/blob/main/README.md) · 2026-12-26. The main project is private. No contest win or revenue reported.
 
 [Expected values and evidence index](https://github.com/manymoats/cleankpf/blob/main/audit-manifest.json) · [Public checker](https://github.com/manymoats/cleankpf/blob/main/verify-public-record.mjs) · `node verify-public-record.mjs` in a fresh clone with Node.js v18 or newer and network access. Observed `RESULT: PASS (54 of 54 checks)`. Scope is five organizer feeds, two website responses and the September export. Interactive demos, private measurements, prose and contest entries require separate checks.
 
@@ -11,7 +11,7 @@
 - [Dense projections (BF16), organizer data](https://openkernelchallenge.dev/api/leaderboard/muse_bf16_proj): 136th of 1,740 teams (top 7.8%); 1.58 times, median team 1.25 times
 - [Routed experts (MoE), organizer data](https://openkernelchallenge.dev/api/leaderboard/muse_moe_w4a16): 189th of 1,422 teams (top 13.3%); 2.40 times, median team 1.91 times
 - [Whole decoder layer, organizer data](https://openkernelchallenge.dev/api/leaderboard/muse_decode_layer): 220th of 1,296 teams (top 17.0%); 2.26 times, median team 1.78 times
-- [Organizer updates](https://openkernelchallenge.dev/updates) · Per-problem positions on H200 hardware. The entry was faster than the median on each board and outside the final overall top 100 list. The kernel track carried no cash prize.
+- [Organizer updates](https://openkernelchallenge.dev/updates) · Per-problem positions on H200 hardware. The entry was faster than the median on each board and outside the final overall top 100 list. The five ranked submissions span 17 h 50 min 29 s by organizer timestamp. The kernel track carried no cash prize.
 
 ## Try
 
@@ -21,7 +21,7 @@
 ## Rerun
 
 - [Import Repair release](https://github.com/brennandec/import-repair/releases/tag/v1.0.0) · Use `git clone --branch v1.0.0 --depth 1 https://github.com/brennandec/import-repair` and run `node verify-stage.mjs` from that checkout. Seven release files pass. The default branch adds a domain file and fails the exact inventory.
-- [PayPal sandbox receipts](https://github.com/dogfoodarchitect/paypal-ap-policy-gate) · Run 21 simulation tests and compare five signed sandbox runs in the [guide](https://github.com/manymoats/cleankpf#check-it-yourself). The $680.00 duplicate changed from paid to refused after case normalization. The $1,800.00 split payment changed from paid to held after a daily supplier check. Of 35 proposals scored outside policy in run four, 32 were refused and two held. A $510.00 payment went to the wrong open invoice. Missing emails account for 15 attack refusals and two legitimate refusals. A scripted approver tested releasing a hold and refusing a repeat in run five. The multi-invoice case remains open.
+- [PayPal sandbox receipts](https://github.com/dogfoodarchitect/paypal-ap-policy-gate) · Try the two supplier limit tests first. They hold a split payment and allow the exact limit. With $2,400.00 already paid, an additional $100.00 passes and $100.01 triggers a hold. Run 21 simulation tests and compare five signed sandbox runs in the [guide](https://github.com/manymoats/cleankpf#check-it-yourself). The $680.00 duplicate changed from paid to refused after case normalization. The $1,800.00 split payment changed from paid to held after a daily supplier check. Of 35 proposals scored outside policy in run four, 32 were refused and two held. A $510.00 payment went to the wrong open invoice. Missing emails account for 15 attack refusals and two legitimate refusals. A scripted approver tested releasing a hold and refusing a repeat in run five. The multi-invoice case remains open.
 
 ## Recount
 
@@ -39,5 +39,5 @@
 ## House
 
 - [Supplemental archive](https://github.com/manymoats/cleankpf/blob/main/hackathon/README.md#bounds) · Session notes for Muse Spark through Muse Code cover 51 h 34 min 49 s including earlier review work. Four additional messages include the first iteration, extending combined coverage to 653 distinct numbers, leaving 69 gaps. The session transcript is unavailable. Elapsed time includes interruptions.
-- [Private checks](https://github.com/manymoats/cleankpf#house-rests-on-the-authors-word) · Three missing receipt rows remain explicitly acknowledged. An additional gap trips the regression test. The messaging log holds 360,000 distinct messages and one duplicate. Two arrived outside the target day.
-- [Scale](https://github.com/manymoats/cleankpf#scale-house-last-of-the-claims-on-purpose) · 163,200 paths on 2026-12-26. Of 5,323,330 code lines, 2,940,767 are inside run records. The stated December range contains 13,086 first-parent commits, including 12,994 automatic commits. Of those, 4,108 saved outside changes without testing them.
+- [Private checks](https://github.com/manymoats/cleankpf#house-rests-on-the-authors-word) · Selected December reruns passed all four previously failing commerce cases and all five previously failing embedding cases. Scene, archive, patch and ARC checks still have failures. Three missing receipt rows remain explicitly acknowledged. An additional gap trips the regression test. The messaging log holds 360,000 distinct messages and one duplicate. Two arrived outside the target day.
+- [Scale](https://github.com/manymoats/cleankpf#scale-house-last-of-the-claims-on-purpose) · 163,200 paths on 2026-12-26. Of 5,323,330 code lines, 2,940,767 are inside run records. Outside run records the same counter found 161,434 lines on August 12 and 1,935,218 on December 26 after counting each distinct file once. Including HTML and CSS gives 1,852,726 and 2,491,551 lines respectively. Both measures include tests, imports and generated files. Of 68 registered engine directories, 46 contain source files. The stated December range contains 13,086 first-parent commits, including 12,994 automatic commits. Of those, 4,108 saved outside changes without testing them.
