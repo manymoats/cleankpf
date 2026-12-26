@@ -12,6 +12,7 @@ Manymoats is a one-person project. I design the experiments, set the acceptance 
 | [Import Repair](https://brennandec.github.io/import-repair/) · **Try** | Try a clean catalog, then one with a fractional cent. Two rows pass in the first batch. The second fails before any row is accepted. |
 | [Invoice checks](#try-it-or-rerun-it) · **Rerun** | Compare the same invoices across PayPal sandbox runs. A $680.00 duplicate went from paid to refused. A $1,800.00 split payment went from paid to held. A different $510.00 mistake remains open. |
 | [A physics engine rebuild](#recount-the-september-autonomous-run) · **Recount** | Project notes put the Muse Spark session at 51 h 35 min. The public posts span 35 h 12 min through `LOOP722`. The agent reported a broken import, then 62/62 tests passing 86 min later. |
+| [Source size](#source-size-comparison) · **House and Rerun** | Compare two KPF snapshots with FastRender and Anthropic’s C compiler. See how saved runs, copies and test files change the result. |
 
 ### Test a payment rule
 
@@ -360,6 +361,65 @@ done
 
 The 2026-11-21 snapshot reported 141,205 commits and 6,374,166 lines under a different definition that included HTML and CSS. That commit is outside this branch’s ancestry. The historical figures and their commands remain in the manifest (`audit-manifest.json`). Subtracting those totals would give a misleading rate of change.
 
+## Source size comparison
+
+**How large is the codebase after excluding saved work?** I counted two snapshots of KPF, the private Manymoats repository, alongside two public projects built with coding agents. I chose FastRender and Anthropic’s C compiler because their authors describe the work and published source trees anyone can recount.
+
+With the filters below, December KPF has **1,031,206 lines of code**. That is **66.3%** of FastRender’s count and **11.94 times** the August KPF count. KPF covers multiple projects, while the public repositories focus on a browser and a compiler. Line counts measure the contents of these trees. They cannot rank engineering difficulty, authorship, quality or development speed.
+
+```mermaid
+---
+config:
+  themeVariables:
+    xyChart:
+      plotColorPalette: "#3577AD"
+---
+xychart-beta horizontal
+    title "Source lines after filtering"
+    x-axis ["FastRender", "KPF Dec 26", "KPF Aug 12", "C compiler"]
+    y-axis "Thousands of code lines" 0 --> 1600
+    bar [1555.718, 1031.206, 86.393, 150.918]
+```
+
+**Rerun** · The [source recount](#reproduce-the-source-comparison) fetches both public Git revisions. **House** · The two KPF counts require private access to verify against source. Anyone can [check the sums](#check-the-chart-offline) from published subtotals. The 54 public checks cover a separate set of claims.
+
+### What changes the result
+
+Each row applies the next rule. The first seven count newline bytes in text files, including blank lines and comments. The last row counts code with cloc.
+
+| Counting stage | FastRender 2026-01-18 | KPF 2026-12-26 | KPF 2026-08-12 | C compiler 2026-02-05 |
+|---|---:|---:|---:|---:|
+| `1` With HTML and CSS | 5,182,379 lines | 6,877,586 lines | 1,860,261 lines | 197,183 lines |
+| `2` 23 source extensions | 4,386,765 lines | 5,323,330 lines | 163,956 lines | 197,183 lines |
+| `3` Outside saved runs | 4,386,765 lines | 2,382,563 lines | 163,956 lines | 197,183 lines |
+| `4` One copy per Git blob | 4,385,064 lines | 1,935,218 lines | 161,434 lines | 197,171 lines |
+| `5` Remove common dependencies | 2,435,559 lines | 1,776,120 lines | 108,384 lines | 197,171 lines |
+| `6` Remove common test paths | 1,960,784 lines | 1,330,113 lines | 106,907 lines | 197,171 lines |
+| `7` Remove additional paths | 1,876,956 lines | 1,247,707 lines | 106,591 lines | 197,171 lines |
+| **`8` Code after filtering** | **1,555,718 lines** | **1,031,206 lines** | **86,393 lines** | **150,918 lines** |
+
+The ordering changes when saved runs come out. They account for 2,940,767 lines of KPF’s 5,323,330 lines at the second stage. Some test code lives inside ordinary source files. Generated and imported code can survive every filter.
+
+The two KPF trees are 136 days apart. The August tree already contained a large HTML archive. Together with HTML and CSS, distinct files outside saved runs grew from 1,852,726 to 2,491,551 lines. The source script checks that wider count separately. The larger growth factor applies only to the narrower definition.
+
+### Sources and scope
+
+The Git revisions identify the trees counted. The articles explain the experiments. A published repository can include files outside the original experiment. The table uses my recount throughout.
+
+| Project | GitHub repository and commit prefix | Source for the experiment |
+|---|---|---|
+| FastRender | `wilsonzlin/fastrender` · `19bf1036105d4eeb` | Cursor, *Scaling long-running autonomous coding*, 2026-01-14. The snapshot is four days later. |
+| C compiler | `anthropics/claudes-c-compiler` · `6f1b99acb2f4ec24` | Anthropic, *Building a C compiler with parallel Claudes*, 2026-02-05. The count includes the repository’s supporting code. |
+| KPF | Private · `59681eb09fc355e7` and `f8db39f865dd3719` | [August and December trees](#scale-house-last-of-the-claims-on-purpose) on the same branch. |
+
+The `source_comparison` object in `audit-manifest.json` includes the GitHub links, commits, filters, file counts, totals and code subtotals by extension. The same public source links appear in `llms.txt`. No private filenames are needed to check those sums.
+
+**Other published accounts, excluded from the chart.** These sources describe related work. Their counts use different scopes and I could not apply the same method to their trees.
+
+- OpenAI, *Harness engineering*, 2026-02-11. About one million lines in five months, including documentation and tooling. The team describes a beta with users, automated architecture checks and monitoring.
+- Qaori, *The Story behind the Qaori Platform*, LinkedIn, 2026-04-10. The founder reports 523,000 lines of code and 533,000 lines of documentation across four repositories in six months.
+- AccelaStudy AI, *Founder Bio*, press kit, page one. The company reports 1.27 million lines across 74 repositories in 81 days with one human engineer and Claude.
+
 ## What would show a row is wrong
 
 | Claim | What to compare |
@@ -376,6 +436,10 @@ The 2026-11-21 snapshot reported 141,205 commits and 6,374,166 lines under a dif
 ## Changes
 
 ### In this version
+
+- Added the [source comparison](#source-size-comparison), extension subtotals, public Git revisions and a script to repeat the count.
+
+### Earlier source and payment checks on 2026-12-26
 
 - Added a payment example with a one-cent boundary test and dated the original decisions and retests. Listed which November checks now pass and which still fail.
 - Clarified the starting experience and compared two private snapshots with one counting method.
@@ -401,6 +465,165 @@ That snapshot covered thirteen entries. It added PayPal and the Kaggle standings
 - Removed: "about 1,400 commits a day" and "more than 8 million lines at the peak", which had no public check.
 
 Earlier versions of this page remain in the commit history. Figures they carry that this page does not repeat are superseded.
+
+## Reproduce the source comparison
+
+### Check the chart offline
+
+From this repository’s root, the command checks the four code subtotals, draws the selected row and prints both ratios. Change the stage argument from `8` to any row number from `1` through `8` in the [comparison table](#what-changes-the-result). This checks arithmetic and leaves the underlying source untested.
+
+```sh
+python3 - 8 <<'PY'
+import json, sys
+from pathlib import Path
+spec = json.loads(Path("audit-manifest.json").read_text(encoding="utf-8"))["source_comparison"]
+rows = spec["snapshots"]
+stage = int(sys.argv[1])
+if not 1 <= stage <= 8:
+    raise ValueError("Choose a stage from 1 to 8")
+print(spec["stages"][stage - 1])
+values = {k: r["totals"][stage - 1] for k, r in rows.items()}
+for k in ("browser", "dec", "aug", "compiler"):
+    r = rows[k]
+    if sum(r["code_by_extension"].values()) != r["totals"][-1]:
+        raise ValueError(k)
+    bar = "#" * round(40 * values[k] / max(values.values()))
+    print(f'{r["name"]:22} {r["mark"]:6} {values[k]:10,}  {bar}')
+print("December as a percentage of FastRender", round(100 * values["dec"] / values["browser"], 1))
+print("December divided by August", round(values["dec"] / values["aug"], 2))
+PY
+```
+
+### Count the actual files
+
+Use Git, Python 3.10.0 or newer and Perl. Download the standalone Perl file from the GitHub release `AlDanial/cloc` tag `v2.12` and save it as `cloc` beside `audit-manifest.json`. The release page lists the SHA-256 digest. Alternatively, an authenticated GitHub CLI can retrieve both.
+
+```sh
+gh release download v2.12 --repo AlDanial/cloc --pattern '*.pl' --output cloc
+gh api repos/AlDanial/cloc/releases/tags/v2.12 --jq '.assets[] | select(.name | endswith(".pl")) | .digest'
+shasum -a 256 cloc
+```
+
+Compare the two digests before running the script. It downloads public Git objects into temporary directories, reads the snapshots without checking out or running either project, and runs cloc on one copy of each retained file. Allow several minutes. The script resolves each Git commit prefix against the default branch history. If that history changes or you have local copies, set `FASTRENDER_ROOT` or `COMPILER_ROOT` to a local Git repository containing the listed revision.
+
+With authorized access, setting `KPF_ROOT` to the local KPF repository also counts the private commits. Without it the script skips those two rows.
+
+**Counting rules.** Start with regular tracked files. Ignore links, submodule contents and files with a zero byte in the first 8,192 bytes. Match the lowercase suffix against the 23 extensions in the manifest. Only the first row adds HTML and CSS.
+
+The third row removes the saved-run directory. From the fourth row on, each Git blob contributes once if any copy qualifies. For identical files under different extensions, cloc uses the suffix of the first copy in Git tree order that passes every path filter. The fifth and sixth rows remove common dependency and test paths. The seventh adds the case-insensitive `extra_exclusions` pattern in the manifest. The last uses cloc’s code column, a 100 MB file limit and no timeout. The script stops if cloc omits a retained file containing newlines.
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from subprocess import check_output, Popen, PIPE
+from collections import Counter
+import json, os, re
+
+spec = json.loads(Path("audit-manifest.json").read_text(encoding="utf-8"))["source_comparison"]
+exts = set(spec["extensions"])
+extra = re.compile(spec["extra_exclusions"], re.I)
+
+def count(repo, rev, cloc, work):
+    git = ["git", "-C", str(repo)]
+    tree = check_output(git + ["ls-tree", "-rz", rev])
+    paths, blobs, keep, wide = [], {}, {}, set()
+    folder = work / "files"
+    folder.mkdir()
+    with Popen(git + ["cat-file", "--batch"], stdin=PIPE, stdout=PIPE) as proc:
+        for row in tree.split(b"\0")[:-1]:
+            meta, name = row.split(b"\t", 1)
+            mode, kind, oid = meta.decode().split()
+            name = name.decode("utf-8", "surrogateescape")
+            ext = Path(name).suffix.lower()
+            if mode not in ("100644", "100755") or ext not in exts | {".html", ".css"}:
+                continue
+            data = None
+            if oid not in blobs:
+                proc.stdin.write((oid + "\n").encode())
+                proc.stdin.flush()
+                got, tag, size = proc.stdout.readline().split()
+                data = proc.stdout.read(int(size))
+                if (got.decode() != oid or tag != b"blob" or len(data) != int(size)
+                        or proc.stdout.read(1) != b"\n"):
+                    raise ValueError("Incomplete Git object")
+                blobs[oid] = None if b"\0" in data[:8192] else data.count(b"\n")
+            if blobs[oid] is None:
+                continue
+            lf = blobs[oid]
+            if not name.startswith("ops-bridge/receipts/"):
+                wide.add(oid)
+            parts = name.split("/")
+            level = 0
+            if ext in exts:
+                level = 1
+                if not name.startswith("ops-bridge/receipts/"):
+                    level = 2
+                    if not set(parts) & {"vendor", "dist", "node_modules"} and not name.endswith(".min.js"):
+                        level = 4
+                        if "tests" not in parts and ".test." not in name and ".spec." not in name:
+                            level = 5 if extra.search(name) else 6
+            paths.append((lf, level))
+            if level == 6 and keep.get(oid) != 6:
+                if data is None:
+                    data = check_output(git + ["cat-file", "blob", oid])
+                (folder / (oid + ext)).write_bytes(data)
+            keep[oid] = max(level, keep.get(oid, 0))
+        proc.stdin.close()
+    if proc.returncode:
+        raise RuntimeError("Git read failed")
+    # Stages 1-3 count paths. Stages 4-7 count surviving object IDs once.
+    totals = [sum(n for n, v in paths if v >= i) for i in range(3)]
+    totals += [sum(blobs[k] for k in keep if keep[k] >= i) for i in (2, 4, 5, 6)]
+    output = check_output(["perl", str(cloc), "--by-file", "--json", "--quiet",
+                           "--skip-uniqueness", "--max-file-size=100", "--timeout=0", str(folder)])
+    by_ext, counted = Counter(), set()
+    for key, item in json.loads(output).items():
+        if key not in ("header", "SUM"):
+            counted.add(Path(key).stem)
+            by_ext[Path(key).suffix] += item["code"]
+    if any(blobs[k] and k not in counted for k in keep if keep[k] == 6):
+        raise ValueError("cloc omitted a retained file with newlines")
+    return (totals + [sum(by_ext.values())], dict(by_ext),
+            len(list(folder.iterdir())), sum(blobs[k] for k in wide))
+cloc = Path("cloc").resolve()
+if check_output(["perl", str(cloc), "--version"]).strip() != b"2.12":
+    raise ValueError("Use cloc 2.12")
+for key in ("compiler", "browser", "aug", "dec"):
+    record = spec["snapshots"][key]
+    prefix = record["commit_prefix"]
+    with TemporaryDirectory() as temp:
+        work = Path(temp)
+        local = os.getenv({"compiler": "COMPILER_ROOT", "browser": "FASTRENDER_ROOT",
+                           "aug": "KPF_ROOT", "dec": "KPF_ROOT"}[key])
+        if local:
+            repo = Path(local)
+        elif key in ("compiler", "browser"):
+            repo = work / "repo"
+            check_output(["git", "init", "-q", "--bare", str(repo)])
+            fetch = ["git", "-C", str(repo), "fetch", "-q", "--no-tags"]
+            url = record["git"]
+            check_output(fetch + ["--depth=1", url, "HEAD"])
+            tip = check_output(["git", "-C", str(repo), "rev-parse", "FETCH_HEAD"])
+            if not tip.decode().startswith(prefix):
+                check_output(fetch + ["--unshallow", url, "HEAD"])
+        else:
+            print(key, "Private tree unavailable. Skipped.")
+            continue
+        rev = check_output(["git", "-C", str(repo), "rev-parse", "--verify",
+                            prefix + "^{commit}"]).decode().strip()
+        if not rev.startswith(prefix):
+            raise ValueError("Revision differs from requested prefix")
+        result, breakdown, files, wide = count(repo, rev, cloc, work)
+        print(key, rev, result, files, "files", wide, "including HTML and CSS", flush=True)
+        if (result != record["totals"] or breakdown != record["code_by_extension"]
+                or wide != record["distinct_with_html_css_outside_runs"]
+                or files != record["distinct_files_after_path_filters"]):
+            raise ValueError(key + " differs from the published counts")
+PY
+```
+
+A successful recount prints each full Git commit, eight counts in table order, the filtered file count and a separate distinct-file total including HTML and CSS outside saved runs. A mismatch in the counts, extension breakdown or file total stops the run. An unavailable source leaves that comparison unverified.
 
 ## More
 

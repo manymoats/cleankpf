@@ -36,6 +36,13 @@
 - [Contest record](https://github.com/manymoats/cleankpf#entered-contest-entries) · Includes the ARC hidden score of zero, the comparison submission behind the Gemma team rank, the PayPal and Doorstep results and Fleet Proof’s 18 of 50 items with a patch passing a recorded probe. The experiments are self-reported.
 - [Self-Scores Fail](https://www.kaggle.com/competitions/gemma-4-developer-agent-paper/writeups/new-writeup-1794237163374) · 380 recorded answers, 90 failures. The model gave full marks to all 84 failures with a numeric score. Six failures lacked a score.
 
+## Source size comparison
+
+- [Chart and eight counting stages](https://github.com/manymoats/cleankpf#source-size-comparison) · [Recount commands](https://github.com/manymoats/cleankpf#reproduce-the-source-comparison) · The source_comparison object in audit-manifest.json holds all four series, ordered stages, file filters and per-extension subtotals. The 54-check verifier covers other claims.
+- Rerun · [FastRender, 2026-01-18](https://github.com/wilsonzlin/fastrender/tree/19bf1036105d4eeb) · 1,555,718 filtered lines of code. [Anthropic C compiler, 2026-02-05](https://github.com/anthropics/claudes-c-compiler/tree/6f1b99acb2f4ec24) · 150,918 filtered lines of code. Both are repository counts made here with [cloc 2.12](https://github.com/AlDanial/cloc/releases/tag/v2.12).
+- House · Private KPF counts using the same filters, 86,393 lines on 2026-08-12 and 1,031,206 lines on 2026-12-26. The latter is 66.3% of the FastRender count. Public sums check arithmetic. Source verification requires private access.
+- Scope · These snapshots measure size. They cannot establish development speed, authorship or quality. The separate OpenAI, Qaori and AccelaStudy figures are published accounts with different definitions.
+
 ## House
 
 - [Supplemental archive](https://github.com/manymoats/cleankpf/blob/main/hackathon/README.md#bounds) · Session notes for Muse Spark through Muse Code cover 51 h 34 min 49 s including earlier review work. Four additional messages include the first iteration, extending combined coverage to 653 distinct numbers, leaving 69 gaps. The session transcript is unavailable. Elapsed time includes interruptions.

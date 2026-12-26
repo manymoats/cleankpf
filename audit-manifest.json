@@ -783,5 +783,209 @@
     "records": 360001,
     "in_window": 359998,
     "integrity_failures": 0
+  },
+  "source_comparison": {
+    "as_of": "2026-12-26",
+    "unit": "Counts 1 through 7 measure LF bytes in text files. Count 8 is the cloc code column. Filters are cumulative.",
+    "stages": [
+      "source_html_css",
+      "source",
+      "outside_runs",
+      "unique_blobs",
+      "common_dependencies_removed",
+      "common_tests_removed",
+      "extra_paths_removed",
+      "cloc_code"
+    ],
+    "extensions": [
+      ".js",
+      ".mjs",
+      ".cjs",
+      ".ts",
+      ".tsx",
+      ".jsx",
+      ".py",
+      ".swift",
+      ".c",
+      ".h",
+      ".m",
+      ".mm",
+      ".metal",
+      ".sh",
+      ".zsh",
+      ".bash",
+      ".go",
+      ".rs",
+      ".sql",
+      ".glsl",
+      ".wgsl",
+      ".rb",
+      ".pl"
+    ],
+    "extra_exclusions": "(^|/)([^/]*vendor[^/]*|ggml|third[-_]?party|external|deps|fixtures?|snapshots?|archives?|generated|test|__tests__|__mocks__|examples?|[^/]+[.]app|build)(/|$)|(^|/)(test[_-]|spec[_-])|[_-](test|spec)[.]|[.]min[.]",
+    "cloc": {
+      "version": "2.12",
+      "source": "https://github.com/AlDanial/cloc/releases/tag/v2.12",
+      "download": "https://github.com/AlDanial/cloc/releases/download/v2.12/cloc-2.12.pl"
+    },
+    "snapshots": {
+      "compiler": {
+        "name": "Anthropic C compiler",
+        "date": "2026-02-05",
+        "mark": "Rerun",
+        "git": "https://github.com/anthropics/claudes-c-compiler.git",
+        "tree_url": "https://github.com/anthropics/claudes-c-compiler/tree/6f1b99acb2f4ec24",
+        "totals": [
+          197183,
+          197183,
+          197183,
+          197171,
+          197171,
+          197171,
+          197171,
+          150918
+        ],
+        "distinct_files_after_path_filters": 370,
+        "code_by_extension": {
+          ".h": 8136,
+          ".rs": 142758,
+          ".sh": 24
+        },
+        "commit_prefix": "6f1b99acb2f4ec24",
+        "distinct_with_html_css_outside_runs": 197171
+      },
+      "browser": {
+        "name": "FastRender",
+        "date": "2026-01-18",
+        "mark": "Rerun",
+        "git": "https://github.com/wilsonzlin/fastrender.git",
+        "tree_url": "https://github.com/wilsonzlin/fastrender/tree/19bf1036105d4eeb",
+        "totals": [
+          5182379,
+          4386765,
+          4386765,
+          4385064,
+          2435559,
+          1960784,
+          1876956,
+          1555718
+        ],
+        "distinct_files_after_path_filters": 1835,
+        "code_by_extension": {
+          ".c": 199989,
+          ".cjs": 5,
+          ".h": 38102,
+          ".js": 8048,
+          ".pl": 1371,
+          ".py": 5553,
+          ".rs": 1297245,
+          ".sh": 5405
+        },
+        "commit_prefix": "19bf1036105d4eeb",
+        "distinct_with_html_css_outside_runs": 5178228
+      },
+      "aug": {
+        "name": "KPF August",
+        "date": "2026-08-12",
+        "mark": "House",
+        "totals": [
+          1860261,
+          163956,
+          163956,
+          161434,
+          108384,
+          106907,
+          106591,
+          86393
+        ],
+        "distinct_files_after_path_filters": 443,
+        "code_by_extension": {
+          ".js": 49295,
+          ".mjs": 27279,
+          ".py": 7537,
+          ".sh": 696,
+          ".ts": 1586
+        },
+        "commit_prefix": "59681eb09fc355e7",
+        "distinct_with_html_css_outside_runs": 1852726
+      },
+      "dec": {
+        "name": "KPF December",
+        "date": "2026-12-26",
+        "mark": "House",
+        "totals": [
+          6877586,
+          5323330,
+          2382563,
+          1935218,
+          1776120,
+          1330113,
+          1247707,
+          1031206
+        ],
+        "distinct_files_after_path_filters": 5229,
+        "code_by_extension": {
+          ".c": 4774,
+          ".cjs": 577,
+          ".glsl": 1067,
+          ".h": 966,
+          ".js": 120494,
+          ".jsx": 241,
+          ".metal": 5773,
+          ".mjs": 733016,
+          ".mm": 907,
+          ".py": 55574,
+          ".rs": 1952,
+          ".sh": 8990,
+          ".sql": 76,
+          ".swift": 52140,
+          ".ts": 3015,
+          ".tsx": 34034,
+          ".wgsl": 7610
+        },
+        "commit_prefix": "f8db39f865dd3719",
+        "distinct_with_html_css_outside_runs": 2491551
+      }
+    },
+    "filter_notes": [
+      "Regular tracked Git files only. Exclude binary data by testing for a zero byte in the first 8192 bytes. Count LF bytes in whole files. Stages apply in order.",
+      "Outside saved runs excludes the ops-bridge/receipts/ prefix. Count each Git blob once from stage 4. For equal content use the suffix of the first surviving copy in Git tree order after all path filters.",
+      "Remove path components vendor, dist, node_modules and suffix .min.js in stage 5. Remove tests as a path segment and paths containing .test. or .spec. in stage 6. Stage 7 applies extra_exclusions case-insensitively. Stage 8 counts code via cloc on the same files with --max-file-size=100 and --timeout=0.",
+      "The distinct_with_html_css_outside_runs total deduplicates stage 1 after removing saved runs. Private counts are reported. The 54 public checks cover other claims. Residual third-party and generated content can remain."
+    ],
+    "context_sources": [
+      {
+        "publisher": "Cursor",
+        "title": "Scaling long-running autonomous coding",
+        "date": "2026-01-14",
+        "scope": "Project description. The public commit measured here is later."
+      },
+      {
+        "publisher": "Anthropic",
+        "title": "Building a C compiler with parallel Claudes",
+        "date": "2026-02-05",
+        "scope": "Project description. A whole repository count differs from an estimate for the compiler itself."
+      },
+      {
+        "publisher": "OpenAI",
+        "title": "Harness engineering",
+        "date": "2026-02-11",
+        "reported": "About a million lines over five months including documentation and tooling."
+      },
+      {
+        "publisher": "Qaori",
+        "title": "The Story behind the Qaori Platform",
+        "venue": "LinkedIn",
+        "date": "2026-04-10",
+        "reported": "523,000 code lines and 533,000 documentation lines across four repositories over six months."
+      },
+      {
+        "publisher": "AccelaStudy AI",
+        "title": "Founder Bio: Charles Sieg",
+        "venue": "AccelaStudy AI press kit, page 1",
+        "reported": "1.27 million lines across 74 repositories in 81 days."
+      }
+    ],
+    "interpretation": "Scale only. No shared task, equal elapsed development window or controlled resource budget. The three first-party totals are excluded from the chart."
   }
 }
