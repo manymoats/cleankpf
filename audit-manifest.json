@@ -2388,5 +2388,463 @@
       "For a stage-one submission only groups A and B apply. Stage two and the unmodified baseline use A through D. The passed and lost lists use zero-based indices. Selected is the index in runs of the last applicable submission, or null.",
       "SHA-256 fields use 16 hexadecimal characters. Protocol hashes refer to private lock records. Prompt hashes describe the intended requests. Response hashes describe captured client text. A replay can check module, first prompt and grader behavior. It cannot establish remote delivery, attribution or timing."
     ]
+  },
+  "agent_usage": {
+    "window": {
+      "first": "2026-06-18",
+      "last": "2026-12-25",
+      "inclusive": true
+    },
+    "owner_estimates": {
+      "mark": "House",
+      "approximate_agent_tokens": 167000000000,
+      "approximate_spending_usd": 3000,
+      "period": "About six months from June 18, 2026",
+      "usage_source": "Reconstructed from account dashboards still accessible. Does not include browser chats, playgrounds or deep research.",
+      "spending_source": "Owner estimate for subscriptions and API purchases. Complete billing records unavailable."
+    },
+    "evidence": {
+      "House": "Private client logs and owner estimates. Project receipts began after work started. Some former subscriptions no longer expose historical usage.",
+      "Recount": "Public client subtotals and arithmetic only. No independent authentication of logs, project attribution or bills.",
+      "Rerun": "The README provides an offline Python calculation using these rows. The main public checker does not test this section."
+    },
+    "method": {
+      "computers": 3,
+      "selection": "Group matching keys per client across computers, keep the largest total observed in the window, first on ties. Ignore malformed, negative or empty observations. Do not add project receipts or account dashboards.",
+      "components": "Subtract cache reads and writes from inclusive Codex and Grok input and reads from Muse input. Claude and Gemini count fresh input separately. Count reported output once. An absent cache field contributes zero.",
+      "limits": "Per-session cumulative totals can span the start date. Different clients can overlap. Working directories are weak project indicators. Null means unavailable. The difference between the two estimates of activity cannot be assigned to missing work.",
+      "antigravity_exclusions": {
+        "claude_tokens": 57496870,
+        "other_or_unidentified_tokens": 24478016857
+      }
+    },
+    "clients": [
+      {
+        "client": "Claude",
+        "first": "2026-07-27",
+        "last": "2026-12-25",
+        "key": "assistant message ID",
+        "records": 270844,
+        "fresh_input": 2488335,
+        "cache_read": 71781047346,
+        "cache_write": 1873898095,
+        "output": 336078632,
+        "tokens": 73993512408,
+        "kpf_directory_tokens": 65309579289,
+        "cached_input_percent": "97.45",
+        "kpf_directory_mix": {
+          "fresh_input": 2131072,
+          "cache_read": 63462873012,
+          "cache_write": 1551537079,
+          "output": 293038126
+        }
+      },
+      {
+        "client": "Codex",
+        "first": "2026-06-30",
+        "last": "2026-12-24",
+        "key": "session ID with cumulative usage",
+        "records": 516,
+        "fresh_input": 317818170,
+        "cache_read": 21499312381,
+        "cache_write": 0,
+        "output": 51075271,
+        "tokens": 21868205822,
+        "kpf_directory_tokens": 21804695886,
+        "cached_input_percent": "98.54",
+        "kpf_directory_mix": {
+          "fresh_input": 313125935,
+          "cache_read": 21441002016,
+          "cache_write": 0,
+          "output": 50567935
+        }
+      },
+      {
+        "client": "Grok",
+        "first": "2026-09-30",
+        "last": "2026-12-25",
+        "key": "session and turn number",
+        "records": 75033,
+        "fresh_input": 2307086077,
+        "cache_read": 17221286656,
+        "cache_write": 0,
+        "output": 148198267,
+        "tokens": 19676571000,
+        "kpf_directory_tokens": 19676339879,
+        "cached_input_percent": "88.19",
+        "kpf_directory_mix": {
+          "fresh_input": 2306902713,
+          "cache_read": 17221255040,
+          "cache_write": 0,
+          "output": 148182126
+        }
+      },
+      {
+        "client": "Gemini",
+        "first": "2026-11-23",
+        "last": "2026-12-25",
+        "key": "Antigravity session and step number, named Gemini model only",
+        "records": 11605,
+        "fresh_input": 118383099,
+        "cache_read": 2597370907,
+        "cache_write": 0,
+        "output": 16211417,
+        "tokens": 2731965423,
+        "kpf_directory_tokens": null,
+        "cached_input_percent": "95.64",
+        "kpf_directory_mix": null
+      },
+      {
+        "client": "Muse",
+        "first": "2026-08-29",
+        "last": "2026-12-23",
+        "key": "reported provider usage ID",
+        "records": 61380,
+        "fresh_input": 353219808,
+        "cache_read": 11757054774,
+        "cache_write": 0,
+        "output": 33760730,
+        "tokens": 12144035312,
+        "kpf_directory_tokens": null,
+        "cached_input_percent": "97.08",
+        "kpf_directory_mix": null
+      }
+    ],
+    "total": {
+      "records": 419378,
+      "fresh_input": 3098995489,
+      "cache_read": 124856072064,
+      "cache_write": 1873898095,
+      "output": 585324317,
+      "tokens": 130414289965,
+      "kpf_directory_tokens": 106790615054
+    },
+    "cache_read_percent": "95.74",
+    "input_tokens": 129828965648,
+    "cached_input_percent": "96.17",
+    "kpf_directory_cached_input_percent": "96.07",
+    "operator_preference": "Owner reports generally choosing Fable and GPT-6.3 Astra at high effort today. Historical model labels include other models and delegated work. No effort or speed multiplier has been assumed.",
+    "session_split": {
+      "claude": {
+        "main": {
+          "opus": 17234004390,
+          "fable": 15081355962,
+          "sonnet": 1262762935,
+          "haiku": 33780266
+        },
+        "side": {
+          "opus": 26688375611,
+          "sonnet": 11453804586,
+          "fable": 2031986422,
+          "haiku": 207442236
+        },
+        "definition": "Side means sidechain true or subagent folder. Main means sidechain false outside those folders. Count assistant message tokens.",
+        "opus_fable_percent": "96.14",
+        "opus_percent": "51.27",
+        "fable_percent": "44.87",
+        "sonnet_in_side_percent": "90.07"
+      },
+      "codex": {
+        "cli_editor": {
+          "gpt-6-astra": 6284005130,
+          "gpt-6.3-astra": 554565686,
+          "gpt-6.2-sol": 55142922,
+          "gpt-5.5": 25106487
+        },
+        "subagent_tokens": 14895436483,
+        "other_tokens": 53949114,
+        "definition": "Session source cli or vscode. Attribute the cumulative total to a model only for a single observed turn-context label through the selected event. Session metadata cannot prove the model that handled each request.",
+        "astra_percent": "98.84"
+      }
+    },
+    "rate_sources": {
+      "checked": "2026-12-26",
+      "anthropic": "Claude Platform Docs, Pricing, Model pricing. Standard input, hits and refreshes, five-minute writes, one-hour writes and output. See Pricing in the linked live sources table.",
+      "openai": "OpenAI API, Pricing, Flagship models, Standard, GPT-6.3 Astra. See the GPT-6.3 Astra link in the example for its pricing table. Short applies through 272,000 input tokens per request, including cached input. Longer requests have different rates. Write durations are 30 minutes and 12 hours.",
+      "links": {
+        "input_output": "https://github.com/anthropics/skills/blob/719bc4d770751e89/skills/claude-api/SKILL.md?plain=1#L183-L199",
+        "caching": "https://github.com/anthropics/skills/blob/719bc4d770751e89/skills/claude-api/shared/prompt-caching.md?plain=1#L144",
+        "price_table_reference": "https://github.com/anthropics/skills/blob/719bc4d770751e89/skills/claude-api/shared/live-sources.md?plain=1#L21",
+        "astra_model_reference": "https://github.com/openai/openai-agents-python/blob/eb04526e37a33840/examples/sandbox/tutorials/vision_website_clone/README.md?plain=1#L37"
+      }
+    },
+    "usd_per_million": {
+      "claude-fable-5": {
+        "fresh_input": "10.00",
+        "cache_read": "1.00",
+        "short_write": "12.50",
+        "long_write": "20.00",
+        "output": "50.00"
+      },
+      "claude-fable-5-1": {
+        "fresh_input": "10.00",
+        "cache_read": "0.25",
+        "short_write": "12.50",
+        "long_write": "20.00",
+        "output": "50.00"
+      },
+      "claude-fable-5-2": {
+        "fresh_input": "8.00",
+        "cache_read": "0.20",
+        "short_write": "10.00",
+        "long_write": "16.00",
+        "output": "40.00"
+      },
+      "claude-opus-5-5": {
+        "fresh_input": "4.00",
+        "cache_read": "0.20",
+        "short_write": "5.00",
+        "long_write": "8.00",
+        "output": "20.00"
+      },
+      "claude-opus-5-6": {
+        "fresh_input": "4.00",
+        "cache_read": "0.20",
+        "short_write": "5.00",
+        "long_write": "8.00",
+        "output": "20.00"
+      },
+      "claude-opus-5": {
+        "fresh_input": "5.00",
+        "cache_read": "0.50",
+        "short_write": "6.25",
+        "long_write": "10.00",
+        "output": "25.00"
+      },
+      "claude-opus-4-7": {
+        "fresh_input": "5.00",
+        "cache_read": "0.50",
+        "short_write": "6.25",
+        "long_write": "10.00",
+        "output": "25.00"
+      },
+      "claude-opus-4-8": {
+        "fresh_input": "5.00",
+        "cache_read": "0.50",
+        "short_write": "6.25",
+        "long_write": "10.00",
+        "output": "25.00"
+      },
+      "gpt-6.3-astra": {
+        "fresh_input": "8.00",
+        "cache_read": "0.40",
+        "short_write": "10.00",
+        "long_write": "20.00",
+        "output": "40.00"
+      }
+    },
+    "calculation": "Sum component counts times their prices per million. Divide by a million. Round once per displayed result, half up to cents. All fresh moves reads and writes to fresh input at the same model rate. No historical billing, project valuation or savings inferred.",
+    "model_pricing": {
+      "method": "Only messages labeled with an exact Claude Fable or Opus version. Use the recorded five-minute and one-hour write counts. Apply each extreme only to writes without a duration. Sum unrounded results by family and together. All clients and models outside the rows are excluded.",
+      "rows": [
+        {
+          "model": "claude-fable-5",
+          "records": 11497,
+          "fresh_input": 129016,
+          "cache_read": 3233948577,
+          "cache_write": 115118089,
+          "write_5m": 31042607,
+          "write_1h": 84075482,
+          "output": 14888611,
+          "tokens": 3364084293
+        },
+        {
+          "model": "claude-fable-5-1",
+          "records": 21062,
+          "fresh_input": 1168039,
+          "cache_read": 8353590097,
+          "cache_write": 169269062,
+          "write_5m": 94625854,
+          "write_1h": 74643208,
+          "output": 32444661,
+          "tokens": 8556471859
+        },
+        {
+          "model": "claude-fable-5-2",
+          "records": 12368,
+          "fresh_input": 26316,
+          "cache_read": 5075253240,
+          "cache_write": 89894233,
+          "write_5m": 24467157,
+          "write_1h": 65427076,
+          "output": 27612443,
+          "tokens": 5192786232
+        },
+        {
+          "model": "claude-opus-5-5",
+          "records": 107333,
+          "fresh_input": 217308,
+          "cache_read": 31064570741,
+          "cache_write": 584226477,
+          "write_5m": 468042407,
+          "write_1h": 116184070,
+          "output": 129442127,
+          "tokens": 31778456653
+        },
+        {
+          "model": "claude-opus-5-6",
+          "records": 4274,
+          "fresh_input": 8632,
+          "cache_read": 796342126,
+          "cache_write": 87669273,
+          "write_5m": 86843615,
+          "write_1h": 825658,
+          "output": 6804863,
+          "tokens": 890824894
+        },
+        {
+          "model": "claude-opus-5",
+          "records": 53574,
+          "fresh_input": 560722,
+          "cache_read": 10641506050,
+          "cache_write": 361669646,
+          "write_5m": 212093104,
+          "write_1h": 149490124,
+          "output": 45484596,
+          "tokens": 11049221014
+        },
+        {
+          "model": "claude-opus-4-7",
+          "records": 9,
+          "fresh_input": 29,
+          "cache_read": 258495,
+          "cache_write": 190572,
+          "write_5m": 190572,
+          "write_1h": 0,
+          "output": 14880,
+          "tokens": 463976
+        },
+        {
+          "model": "claude-opus-4-8",
+          "records": 597,
+          "fresh_input": 3492,
+          "cache_read": 189397539,
+          "cache_write": 13052962,
+          "write_5m": 2328818,
+          "write_1h": 10724144,
+          "output": 959471,
+          "tokens": 203413464
+        }
+      ],
+      "fable": {
+        "tokens": 17113342384,
+        "unspecified_write_tokens": 0,
+        "low_usd": "15858.47",
+        "high_usd": "15858.47",
+        "all_fresh_usd": "163524.78",
+        "reads_usd": "6337.40"
+      },
+      "opus": {
+        "tokens": 43922380001,
+        "unspecified_write_tokens": 86418,
+        "low_usd": "22332.42",
+        "high_usd": "22332.74",
+        "all_fresh_usd": "190051.75",
+        "reads_usd": "11787.76"
+      },
+      "combined": {
+        "tokens": 61035722385,
+        "unspecified_write_tokens": 86418,
+        "low_usd": "38190.89",
+        "high_usd": "38191.22",
+        "all_fresh_usd": "353576.53",
+        "reads_usd": "18125.16"
+      },
+      "reduction_percent": "89.20"
+    },
+    "fixed_volume": {
+      "method": "Independent what-if scenarios. Use the same input, reads, writes and output across all five clients at each rate card. Force all writes to the shorter duration or all to the longer one. Use only the short-context OpenAI rate. No retokenization. These are not estimates of the actual model mix. Do not add to the model-specific results.",
+      "rows": {
+        "claude-fable-5-2": {
+          "tokens": 130414289965,
+          "unspecified_write_tokens": 1873898095,
+          "low_usd": "91915.13",
+          "high_usd": "103158.52",
+          "all_fresh_usd": "1062044.70",
+          "reads_usd": "24971.21"
+        },
+        "gpt-6.3-astra": {
+          "tokens": 130414289965,
+          "unspecified_write_tokens": 1873898095,
+          "low_usd": "116886.35",
+          "high_usd": "135625.33",
+          "all_fresh_usd": "1062044.70",
+          "reads_usd": "49942.43"
+        }
+      }
+    },
+    "reference_workload": {
+      "source": "William Nixon, Muxin Tian, Yunjia Zheng, Haryadi S. Gunawi and Juncheng Yang. A Large-Scale Characterization of Human-Driven Agentic Workloads (2026). arXiv:2612.11778. FreeInference Agentic Trace, CC BY 4.0.",
+      "links": {
+        "data": "https://github.com/HarvardMadSys/freeinference_agentic_trace/blob/58e7fc5934b446b3/figures/v1/dataset/trace_summary.json",
+        "method": "https://github.com/HarvardMadSys/freeinference_agentic_trace/blob/58e7fc5934b446b3/paper/metrics/summary.py#L1-L30",
+        "citation": "https://github.com/HarvardMadSys/freeinference_agentic_trace/blob/58e7fc5934b446b3/README.md?plain=1#L244-L265"
+      },
+      "sessions": 12002,
+      "input_tokens": 209199292539,
+      "cached_tokens": 197064717672,
+      "cached_input_percent": "94.20",
+      "basis": "Our division of cached tokens by all input tokens in the released summary, including SWE-Bench. Missing counters add zero. Paper section 4.2 uses a different population and denominator. This is context across workloads, not a controlled comparison."
+    },
+    "earlier_reconstruction": {
+      "mark": "House",
+      "source": "Earlier model summary based on owner-provided screenshots covering five accounts. Rounded rows transcribed from the displayed summary. The original account windows and rows do not map one-to-one to the client logs.",
+      "status": "Only addition can be checked. Rates, token mix, model mix and handling of unlabeled usage are unresolved. The rows sum to 163.79 billion tokens, 0.01 billion above the stated total, consistent with rounding. Do not use the dollar columns as valuations, actual prices, bills or estimates of savings. Excluded from the price exercise.",
+      "rows": [
+        {
+          "platform": "Claude",
+          "tokens_billions": "94.50",
+          "share_percent": "57.70",
+          "cached_low_usd": "24620.04",
+          "cached_high_usd": "52778.20",
+          "fresh_low_usd": "478876.00",
+          "fresh_high_usd": "574651.20"
+        },
+        {
+          "platform": "ChatGPT",
+          "tokens_billions": "23.50",
+          "share_percent": "14.35",
+          "cached_low_usd": "24074.26",
+          "cached_high_usd": "41060.70",
+          "fresh_low_usd": "190568.96",
+          "fresh_high_usd": "238211.20"
+        },
+        {
+          "platform": "Grok",
+          "tokens_billions": "21.28",
+          "share_percent": "12.99",
+          "cached_low_usd": "13049.19",
+          "cached_high_usd": "26098.37",
+          "fresh_low_usd": "42838.49",
+          "fresh_high_usd": "85676.98"
+        },
+        {
+          "platform": "Gemini including unlabeled usage",
+          "tokens_billions": "18.07",
+          "share_percent": "11.03",
+          "cached_low_usd": "4863.00",
+          "cached_high_usd": "9725.99",
+          "fresh_low_usd": "37132.26",
+          "fresh_high_usd": "74264.52"
+        },
+        {
+          "platform": "Muse",
+          "tokens_billions": "6.44",
+          "share_percent": "3.93",
+          "cached_low_usd": "1814.15",
+          "cached_high_usd": "3628.31",
+          "fresh_low_usd": "13268.58",
+          "fresh_high_usd": "26537.16"
+        }
+      ],
+      "reported": {
+        "tokens_billions": "163.78",
+        "share_percent": "100.00",
+        "cached_low_usd": "68420.64",
+        "cached_high_usd": "133291.57",
+        "fresh_low_usd": "762684.29",
+        "fresh_high_usd": "999341.06"
+      }
+    }
   }
 }

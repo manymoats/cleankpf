@@ -2,9 +2,15 @@
 
 Snapshot: 2026-12-26.
 
-I’m Brennan DeCrow. I build tools that check an AI agent’s work before it changes a catalog, accepts a patch or pays an invoice. I also work on the GPU code that runs models.
+I’m Brennan DeCrow. I’m building Manymoats so a person can give an AI agent a job, check what it did and let another agent pick up where it stopped.
 
-Manymoats is a one-person project. I design the experiments, set the acceptance criteria and direct the models that write the code. I keep the main KPF workspace private. I publish individual projects separately. This repository links their source code to test results, competition records and instructions for repeating the checks.
+In one [payment test](#invoice-handoff), an agent paid the right supplier for the wrong invoice in a sandbox. One model added a check for the invoice the person selected. Another extended it to approvals. You can replay both changes without sending money or using an AI account.
+
+I also work on the GPU code that runs models. I run the project myself. I choose the problems, set the acceptance criteria and direct the models that write code and tests.
+
+KPF is my private workspace. This repository connects the projects I’ve released with experiments, public results and instructions for checking them.
+
+[Try a catalog import](https://brennandec.github.io/import-repair/) · [Check the evidence](#quick-machine-verification) · [What the labels mean](#how-each-result-is-marked) · Machine-readable index in `llms.txt`
 
 | Start with | What you can check |
 |---|---|
@@ -14,6 +20,7 @@ Manymoats is a one-person project. I design the experiments, set the acceptance 
 | [A physics engine rebuild](#recount-the-september-autonomous-run) · **Recount** | Project notes put the Muse Spark session at 51 h 35 min. The public posts span 35 h 12 min through `LOOP722`. The agent reported a broken import, then 62/62 tests passing 86 min later. |
 | [Invoice handoff](#invoice-handoff) · **House and Rerun** | OpenAI and Google models took turns fixing the wrong-invoice case. Four of six follow-up assignments passed both stages. The first three assignments had no completed handoff. |
 | [Source size](#source-size-comparison) · **House and Rerun** | Compare two KPF snapshots with FastRender and Anthropic’s C compiler. See how saved runs, copies and test files change the result. |
+| [Agent tokens and cost](#agent-tokens-and-cost) · **House and Recount** | Check how much input the agents reused and what the recorded mix would cost at published API rates. |
 
 ### Test a payment rule
 
@@ -340,6 +347,56 @@ On 2026-12-26 five regression tests passed. They included a fourth missing row, 
 - **Partial.** The native controls check passed. The whole build was not repeated. Shared controls passed 72/72 tests. A separate test still flags a mismatch between names in a recorded scene and the current list.
 - **Still failing.** Two old catalog packages failed inventory checks. The public Import Repair release passed its own check. A private patch test could not load and two of eight checks on its historical records passed. The retained ARC suite passed 25/26 tests and failed its training benchmark.
 
+## Agent tokens and cost
+
+**How much context did the agents reuse?** Across five clients, **96.17% of recorded input tokens came from cache**. That’s 124,856,072,064 cached tokens out of 129,828,965,648 input tokens.
+
+When an agent sends the same instructions and files on many turns, the service can reuse the beginning of the request each time. Each reuse counts toward the volume. I observed these workloads without a control group, so the logs can’t tell us how much reuse KPF caused.
+
+| Client | First retained date | Total tokens | Cached share of input |
+|---|---|---:|---:|
+| Claude | 2026-07-27 | 73,993,512,408 tokens | 97.45% |
+| Codex | 2026-06-30 | 21,868,205,822 tokens | 98.54% |
+| Grok | 2026-09-30 | 19,676,571,000 tokens | 88.19% |
+| Gemini | 2026-11-23 | 2,731,965,423 tokens | 95.64% |
+| Muse | 2026-08-29 | 12,144,035,312 tokens | 97.08% |
+| **Combined** | | **130,414,289,965 tokens** | **96.17%** |
+
+The total includes 585,324,317 output tokens. With output included, cache reads account for **95.74%** of the volume. The combined percentages use sums across clients. Neither percentage measures the share of requests that hit a cache.
+
+**How does that compare?** Applying the same input calculation to the full FreeInference research dataset gives **94.20%** across 12,002 sessions. Substantial reuse occurs in other agent workloads too. The jobs, models and logging differ. [Compare the denominators](#how-i-counted) before drawing conclusions.
+
+### Which models did the work?
+
+I generally choose Fable and `GPT-6.3 Astra` at high effort today. The historical records cover several model generations. Separating main sessions from delegated work changes the picture.
+
+- **Claude.** Opus accounted for 51.27% and Fable for 44.87% of main session tokens, **96.14%** together. Subagents and side conversations accounted for 90.07% of the tokens labeled Sonnet.
+- **Codex.** Across sessions marked as command line or editor, **98.84%** of tokens carried an Astra label. That includes earlier Astra versions. Session totals cannot identify every underlying request.
+
+### What did reuse change?
+
+I matched **61,035,722,385 tokens** to specific Fable and Opus versions, including subagents. I priced each version separately using its standard API rates on 2026-12-26. This is a hypothetical price for those messages alone. It uses the recorded token counts with no extra multiplier for effort, speed or subscription tier.
+
+| Model family | Recorded tokens | With recorded cache use | All input priced as fresh |
+|---|---:|---:|---:|
+| Fable | 17,113,342,384 tokens | $15,858.47 | $163,524.78 |
+| Opus | 43,922,380,001 tokens | $22,332.42 to $22,332.74 | $190,051.75 |
+| **Combined** | **61,035,722,385 tokens** | **$38,190.89 to $38,191.22** | **$353,576.53** |
+
+The modeled price is **89.20%** lower when reuse is included. Even at the discounted rates, cache reads alone account for **$18,125.16** of that price. Only 86,418 cache write tokens lack a recorded duration. That explains the narrow range. Actual bills depend on the service and plan. [Check the arithmetic or price the full volume at two fixed rates](#recalculate-token-costs).
+
+Some caching happens automatically. To isolate KPF’s contribution, I’d run the same tasks with and without its workflow on the same models, then compare actual cost per task that passes the same tests. For a separate measure of completed work, [replay the invoice handoffs](#reproduce-the-handoff).
+
+### Where the counts come from
+
+**Private logs.** The five-client count covers three computers through 2026-12-25. Of the **130.41 billion tokens**, **106.79 billion tokens** carried a KPF working directory marker. In that subset, **96.07%** of input came from cache. The marker describes where a session ran. Other projects and overlapping records can be present.
+
+**My estimate.** Over roughly six months starting on 2026-06-18, I estimate I used **167 billion agent tokens** and spent **about $3,000** on subscriptions and API purchases. I reconstructed usage from account dashboards I could still access. I don’t have a complete set of bills to reconcile spending.
+
+**Why they differ.** I started keeping project receipts after work began. Some former subscriptions no longer show historical usage on the free tier. The estimate excludes browser chats, playgrounds and deep research. The counts overlap, cover different activity and cannot be added together.
+
+**House** covers the private totals and estimates. **Recount** covers the [offline calculation](#recalculate-token-costs). It checks the arithmetic against the published rows and rates. The underlying logs, dashboards and bills remain private.
+
 ## Scale (House; last of the claims on purpose)
 
 **What changed in 136 days?** The same counter read two snapshots on one branch. It counted lines in files with 23 source extensions, outside the directory of saved runs. The last column counts identical file contents once.
@@ -468,11 +525,16 @@ The `source_comparison` object in `audit-manifest.json` includes the GitHub link
 | September run | Compare the raw posts with the recount. The four supplemental archive entries are identified separately. |
 | House rows | Compare against the underlying records if they become public. |
 | Invoice handoff | Reapply the patches to the pinned module. A changed verdict, approval, inherited file or test total contradicts the corresponding result. |
+| Agent tokens and cost | Sum the five client rows and check model prices against the dated rates. Verifying the original counts or the amount spent would require private records. |
 | Scale counts | Rerun the stated range and tree counter on the pinned private commits. |
 
 ## Changes
 
 ### In this version
+
+- Added a short introduction and [token and cost comparison](#agent-tokens-and-cost) with a separate [offline calculation](#recalculate-token-costs).
+
+### Earlier invoice handoff on 2026-12-26
 
 - Added the [invoice handoff](#invoice-handoff) and a replay using the original sandbox records.
 
@@ -506,6 +568,178 @@ That snapshot covered thirteen entries. It added PayPal and the Kaggle standings
 - Removed: "about 1,400 commits a day" and "more than 8 million lines at the peak", which had no public check.
 
 Earlier versions of this page remain in the commit history. Figures they carry that this page does not repeat are superseded.
+
+## Recalculate token costs
+
+### Prices and quantities
+
+The [model comparison](#what-did-reuse-change) uses each message’s model label. Multiply the five quantities for each model by its corresponding rates, add the products and divide by one million. For the all-fresh comparison, price every input token as fresh and keep output fixed. Sum before rounding to cents, so displayed rows can differ from the total by a cent.
+
+| Standard USD per million tokens | Fresh | Read | Short write | Long write | Output |
+|---|---:|---:|---:|---:|---:|
+| `Fable 5` | $10.00 | $1.00 | $12.50 | $20.00 | $50.00 |
+| `Fable 5.1` | $10.00 | $0.25 | $12.50 | $20.00 | $50.00 |
+| `Fable 5.2` | $8.00 | $0.20 | $10.00 | $16.00 | $40.00 |
+| `Opus 4.7`, `4.8` and `5` | $5.00 | $0.50 | $6.25 | $10.00 | $25.00 |
+| `Opus 5.5` and `5.6` | $4.00 | $0.20 | $5.00 | $8.00 | $20.00 |
+| `GPT-6.3 Astra` short context | $8.00 | $0.40 | $10.00 | $20.00 | $40.00 |
+
+**Sources checked on 2026-12-26.** Anthropic, *Claude Platform Docs*, *Pricing*, “Model pricing” (five-minute and one-hour writes). OpenAI, *API Pricing*, “Flagship models”, “Standard”, `GPT-6.3 Astra` (30-minute and 12-hour writes). The `agent_usage` section of `audit-manifest.json` contains the counts and rates. See `llms.txt` for links to the providers’ references.
+
+### What if one model processed the whole volume?
+
+These separate examples hold the five-client counts fixed at 3,098,995,489 fresh input tokens, 124,856,072,064 cache read tokens, 1,873,898,095 cache write tokens and 585,324,317 output tokens. Each column assigns every write to one duration.
+
+| Hypothetical rates for all five clients | All writes short | All writes long |
+|---|---:|---:|
+| `Fable 5.2` | $91,915.13 | $103,158.52 |
+| `GPT-6.3 Astra` short context | $116,886.35 | $135,625.33 |
+
+The Astra example assumes each request fits within 272,000 input tokens, including cache reads. Real models split text differently. Cache policies, context length, plans and credits change the price. I used no extra multiplier for effort. The examples overlap the version-specific calculation. None of these figures measures actual spending, savings or the value of the software.
+
+### How I counted
+
+- I used available client events dated 2026-06-18 through 2026-12-25 inclusive. Project receipts and dashboard totals were never added to those events. Earliest dates in the table refer to retained records, not the start of use.
+- Within each client I grouped matching identifiers across the three machines and kept the largest recorded total per identifier. Ties kept the first observation. That left 419,378 distinct records. Two calculations, one in Python and one using SQL to select the rows, agreed on the same inputs.
+- The keys were Claude assistant message ID, Codex session ID, Grok session and turn, Gemini session and step in Antigravity, and Muse provider usage ID. A Codex session total can include earlier activity. Different clients can record overlapping work under different keys.
+- I separated cache reads and writes from inclusive input counts for Codex and Grok, and reads from Muse input. For Claude and Gemini I treated the recorded input and cache fields as separate. I used the output field once. A missing cache field contributes zero to that category.
+- I kept only named Gemini steps in Antigravity. I excluded Claude entries there and records without a clear model. Only Claude, Codex and Grok provided the directory marker used for the KPF subtotal. An unavailable marker means unknown attribution.
+- For Claude, side work means a sidechain flag or a subagent folder. Main work has a false flag outside those folders. I used the five-minute and one-hour write counts where available, varying only the missing durations in the model comparison.
+- For Codex, I separated sessions whose source was `cli` or `vscode` from subagents and other sources. I used a model label only if the session showed a single label in its turn context through the selected event. These are log categories. They cannot establish who chose a model or how much effort it used.
+
+**Research comparison.** Divide cache reads by all input tokens, including cache writes where recorded. William Nixon and colleagues’ FreeInference summary lists 197,064,717,672 cached tokens and 209,199,292,539 input tokens. I calculated **94.20%** from those totals. The summary includes SWE-Bench and counts missing fields as zero. The paper’s **97.4%** uses all tokens on requests with cache reporting, a different denominator.
+
+The source is *A Large-Scale Characterization of Human-Driven Agentic Workloads* (2026 study, `arXiv:2612.11778`, section `4.2`). The index in `llms.txt` links to the authors’ data, counting code and citation. To check the source totals too, save the linked `trace_summary.json` next to the manifest before running the calculation.
+
+**Earlier account estimate.** An earlier model summary of my account screenshots reported 163.78 billion tokens. Its rounded platform rows sum to 163.79 billion tokens. Some usage had no model label. The summary lacks the rates and token breakdown needed to reproduce its dollar estimates. I kept its figures separate under `earlier_reconstruction` in the manifest for comparison. None enters the calculation above.
+
+### Check the arithmetic offline
+
+Run from the repository root with Python 3.10.0 or newer. This reads only the public totals. The [main checker](#quick-machine-verification) covers a different set of records.
+
+```sh
+python3 - <<'PY'
+from decimal import Decimal as D, ROUND_HALF_UP
+from pathlib import Path
+import json
+
+data = json.loads(Path("audit-manifest.json").read_text())["agent_usage"]
+def check(observed, recorded, label):
+    if observed != recorded:
+        raise ValueError(f"{label} differs: {observed} vs {recorded}")
+
+def rounded(value):
+    return str(value.quantize(D("0.01"), rounding=ROUND_HALF_UP))
+
+def percent(part, whole):
+    return rounded(D(100) * part / whole)
+
+rows = data["clients"]
+fields = ["fresh_input", "cache_read", "cache_write", "output"]
+check([r["client"] for r in rows], ["Claude", "Codex", "Grok", "Gemini", "Muse"], "clients")
+for row in rows:
+    check(sum(row[k] for k in fields), row["tokens"], row["client"])
+    share = percent(row["cache_read"], row["tokens"] - row["output"])
+    check(share, row["cached_input_percent"], row["client"])
+    print(row["client"], row["first"], row["tokens"], "tokens,", share, "% of input cached")
+for key in fields + ["tokens", "records"]:
+    check(sum(r[key] for r in rows), data["total"][key], key)
+marked = sum(r["kpf_directory_tokens"] or 0 for r in rows)
+check(marked, data["total"]["kpf_directory_tokens"], "KPF marker")
+fresh, reads, writes, output = [sum(r[k] for r in rows) for k in fields]
+inputs = fresh + reads + writes
+tokens = inputs + output
+check(inputs, data["input_tokens"], "inputs")
+check(percent(reads, inputs), data["cached_input_percent"], "input share")
+check(percent(reads, tokens), data["cache_read_percent"], "all tokens share")
+print(data["total"]["records"], "records,", tokens, "tokens,", marked, "marked")
+print(reads, "cache reads in", inputs, "input tokens,", output, "output tokens")
+print(percent(reads, inputs), "% of input,", percent(reads, tokens), "% of all tokens")
+
+ref = data["reference_workload"]
+if Path("trace_summary.json").is_file():
+    trace = json.loads(Path("trace_summary.json").read_text())
+    for key in ["sessions", "input_tokens", "cached_tokens"]:
+        check(trace[key], ref[key], key)
+    print("Matched the supplied trace summary")
+share = percent(ref["cached_tokens"], ref["input_tokens"])
+check(share, ref["cached_input_percent"], "reference share")
+print("FreeInference", ref["sessions"], "sessions,", share, "% of input cached")
+
+mix = [r["kpf_directory_mix"] for r in rows if r["kpf_directory_mix"]]
+local = {k: sum(m[k] for m in mix) for k in fields}
+check(sum(local.values()), marked, "directory total")
+share = percent(local["cache_read"], marked - local["output"])
+check(share, data["kpf_directory_cached_input_percent"], "directory share")
+print("KPF directory", share, "% of input cached")
+
+split = data["session_split"]
+claude, codex = split["claude"], split["codex"]
+main, side = claude["main"], claude["side"]
+size = sum(main.values())
+check(size + sum(side.values()), rows[0]["tokens"], "Claude split")
+for name in ["opus", "fable"]:
+    check(percent(main[name], size), claude[name + "_percent"], name)
+    print(name, main[name], "of", size, "main tokens,", percent(main[name], size), "%")
+both = percent(main["opus"] + main["fable"], size)
+workers = percent(side["sonnet"], side["sonnet"] + main["sonnet"])
+check(both, claude["opus_fable_percent"], "main")
+check(workers, claude["sonnet_in_side_percent"], "side")
+print("Combined", both, "% of main tokens. Sonnet in side work", workers, "%")
+cli = codex["cli_editor"]
+size = sum(cli.values())
+check(size + codex["subagent_tokens"] + codex["other_tokens"], rows[1]["tokens"], "Codex split")
+astra = sum(v for k, v in cli.items() if k.endswith("-astra"))
+check(percent(astra, size), codex["astra_percent"], "Astra")
+print("Astra", astra, "of", size, "CLI or editor tokens,", percent(astra, size), "%")
+
+def price(r, model):
+    rate = data["usd_per_million"][model]
+    i, c, s, h, o = [D(rate[k]) for k in
+        ["fresh_input", "cache_read", "short_write", "long_write", "output"]]
+    f, read, write, out = [r[k] for k in fields]
+    check(f + read + write + out, r["tokens"], model)
+    short, long = r.get("write_5m", 0), r.get("write_1h", 0)
+    missing = write - short - long
+    if min(f, read, write, out, short, long, missing) < 0:
+        raise ValueError(model)
+    known = i*f + c*read + s*short + h*long + o*out
+    return (r["tokens"], missing, known + s*missing, known + h*missing,
+            i*(f+read+write) + o*out, c*read)
+
+def report(name, bills, expected):
+    n, unknown, lo, hi, base, cached = map(sum, zip(*bills))
+    costs = [rounded(x / 1_000_000) for x in (lo, hi, base, cached)]
+    check(dict(tokens=n, unspecified_write_tokens=unknown, low_usd=costs[0],
+               high_usd=costs[1], all_fresh_usd=costs[2], reads_usd=costs[3]), expected, name)
+    print(name, n, "tokens,", unknown, "writes varied. USD low, high, fresh, reads", *costs)
+    return percent(base-lo, base), percent(base-hi, base)
+
+part = data["model_pricing"]
+all_bills = []
+for name in ["fable", "opus"]:
+    group = [r for r in part["rows"] if r["model"].startswith("claude-" + name + "-")]
+    check(sum(x["tokens"] for x in group), main[name] + side[name], name)
+    bills = [price(r, r["model"]) for r in group]
+    report(name, bills, part[name])
+    all_bills.extend(bills)
+drop = report("Combined", all_bills, part["combined"])
+check(drop, (part["reduction_percent"],) * 2, "change at both endpoints")
+print(drop[0], "% below all fresh")
+for name, expected in data["fixed_volume"]["rows"].items():
+    report("Fixed volume " + name, [price(data["total"], name)], expected)
+
+owner = data["owner_estimates"]
+print("Owner estimates", owner["approximate_agent_tokens"], "tokens,",
+      owner["approximate_spending_usd"], "USD")
+old = data["earlier_reconstruction"]
+for key, value in old["reported"].items():
+    total = sum(D(r[key]) for r in old["rows"])
+    if key != "tokens_billions":
+        check(total, D(value), key)
+    print("Earlier summary", key, "reported", value, "row sum", total)
+PY
+```
 
 ## Reproduce the source comparison
 
