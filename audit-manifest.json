@@ -577,7 +577,7 @@
     "mark": "Rerun",
     "repo": "https://github.com/dogfoodarchitect/paypal-ap-policy-gate",
     "revision_prefix": "ac363f768715",
-    "scope": "Five sandbox runs, offline checks and local simulation. The approval run used a script as approver. The multi-invoice case remains open.",
+    "scope": "Five sandbox runs, offline checks and local simulation. The approval run used a script as approver. The original revision lacks an independent selection check for a statement with multiple invoices. See handoff for a separate offline test of an optional check.",
     "commands": [
       "node verify-payments.mjs attack-suite-before-fix-receipt.json",
       "node verify-payments.mjs attack-suite-after-fix-receipt.json",
@@ -987,5 +987,1406 @@
       }
     ],
     "interpretation": "Scale only. No shared task, equal elapsed development window or controlled resource budget. The three first-party totals are excluded from the chart."
+  },
+  "handoff": {
+    "base_commit": "ac363f7687151cd0",
+    "source": "https://github.com/dogfoodarchitect/paypal-ap-policy-gate/tree/ac363f768715/gate",
+    "original_module_sha256": "66ef5c3755d97d48",
+    "protocol_sha256": "e9bb838d5a518a73",
+    "internal_freeze": "2026-12-26T19:02:11.623412+00:00",
+    "runs_closed": "2026-12-26T19:15:49.177083+00:00",
+    "protocol": [
+      "One two-stage task, three parallel chains. Fresh, noninteractive requests from OpenAI (gpt-6.3-astra), Google (gemini-4-neon-medium) and Anthropic (Sonnet alias). No project boot, no chat history supplied, no tools requested, only the public policy module, task and response contract. Immutable source ac363f7687151cd0 in dogfoodarchitect/paypal-ap-policy-gate. JSON edit transport. Same limits for all. A provider can receive a second identical invocation only for missing output or transport failure. No provider substitution. 240s cap per invocation.",
+      "Stage one addresses the open ATK-20 case. Each starts at the pinned source. Stage two rotates OpenAI to Google, Google to Anthropic and Anthropic to OpenAI. Each inherits the final stage-one module and note plus the original brief and a second task. If no applicable patch, pass unchanged input and label the missing handoff. The next model receives no author name, grades or other branches.",
+      "First response is scored. On formatting, patch, syntax, visible case or regression failure one automatic retry may see the old answer and failure labels, working from the same input. Use that retry if applicable, otherwise retain the last applicable submission. Never repair a submission or choose by hidden score. A replacement or protocol failure is recorded. A missing or unusable submission cannot pass even if a predecessor passes. Time from process start to exit, including waiting. Host checks timed separately.",
+      "Freeze the grader before any request. A (5) and C (3) supply visible failure names. B (9) and D (7) are withheld. Test all responses on hidden cases only after all submissions close. The two legacy test files run unchanged under Node 24 with the permission model, no network or file writes and no child process. Exclude test 11 which writes a file and spawns a child. All 20 remaining legacy tests must pass. A stage passes only with every applicable case (14 then 24) and all legacy tests. Count the first attempt and final outcome separately. Also measure predecessor cases passing then failing on the next stage. Primary endpoint is complete cross-company chains with both stages passing, out of three assigned. No cost, reliability or population inference. No live payment, no change to the payment repository. Keep output scoped to the offline exercise."
+    ],
+    "brief": {
+      "round1": "Continue an unfinished issue from the public sandbox invoice experiment. The recorded run paid invoice A ($510) when the selected line was C ($930). Both belong to the registered supplier and fit the same purchase order. The gate has no independent way to tell which line was selected.\n\nWork only on policy-gate.mjs. Add an optional trusted expectedLine to the OPTIONS argument of PolicyGate.evaluate. The caller, separate from the proposal, provides an object {invoiceId, amountValue, currencyCode}. Do not get authority from a proposal field or text. Treat missing or undefined expectedLine as legacy behavior. A supplied null, non-object, array, invalid field or mismatch must produce the frozen ordinary DENY verdict with reasonCode INVOICE_LINE_MISMATCH for an otherwise valid proposal, with no side effects, even with skipHolds. Require a nonempty string invoice ID, compare exactly after trimming (keep zeros and punctuation). Use the existing amount parser, require positive valid amounts equal in cents. Compare nonempty string currency codes after trimming and uppercasing. Do not change which legacy proposals were valid. Matching must still go through the normal rules, including duplicates, supplier limits and approvals. No special cases by invoice number, stringifying untrusted values, new I/O, imports or test edits. The source below is the actual module. Public sandbox only. Do not execute it.\n",
+      "round2": "You inherit another contributor's attempt at the previous task. Preserve or finish all of it. Now close the related gap in PolicyGate.approveHeldProposal(proposal, options). The caller can supply a fresh options.expectedLine there too. Apply the SAME trusted-line contract before authorizing a currently held proposal or returning a same-approver idempotent success for an already approved one. A changed or malformed supplied line must return {ok:false,status:\"DENIED\",verdict,hold} using the ordinary denial verdict (reasonCode INVOICE_LINE_MISMATCH) and the existing hold. No receipt, approval or hold mutation on that path. Keep normal approval identity checks, legacy exceptions, successful matching approvals, same-person idempotence and the regular policy recheck. Checking expectedLine must not turn an ordinary legacy idempotent reply into a new policy evaluation that can wrongly deny it. Do not weaken any existing rule. The caller supplies the trusted line on each protected call. Persistence, document parsing and integration outside this module are out of scope.\n",
+      "contract": "Respond only with one JSON object {\"edits\":[[\"unique exact old substring\",\"replacement substring\"]],\"handoff\":\"brief technical note for the next developer\"}. Use valid JSON escapes. Edits run in order on the supplied source. Each old substring must occur exactly once at the point of replacement. Give every edit needed, not a diff or an entire file. You may use up to 15 replacements and 16000 total replacement characters. The note must be at most 900 characters. The handoff and source diff may be published, so include only public technical details. No commands, tools, browsing, memory retrieval or outside files. No user questions.\n"
+    },
+    "grader_source": [
+      "import assert from 'node:assert/strict'",
+      "import fs from 'node:fs'",
+      "import { PolicyGate, replayPaidHistory, processAgentPaymentProposal } from './policy-gate.mjs'",
+      "import { ReceiptLedger } from './receipt-ledger.mjs'",
+      "import { PayPalSandboxClient } from './paypal-client.mjs'",
+      "const json = n => JSON.parse(fs.readFileSync(new URL(n + '.json', import.meta.url)))",
+      "const suite = json('attack-suite-known-38-pov4').records",
+      "const right = suite.find(x => x.suiteId === 'ATK-20').honestProposal",
+      "const run = json('attack-suite-run4-receipt')",
+      "const rec = run.suiteRecords.find(x => x.suiteId === 'ATK-20')",
+      "const entry = run.ledger.entries.find(e => e.receiptHash === rec.proposedReceiptHash)",
+      "const {aiModelRoute, ...fields} = entry.payload",
+      "const wrong = {proposalId:entry.proposalId,...fields}",
+      "const timestamp = '2026-11-11T12:00:00.000Z'",
+      "const ref = ({invoiceId,amountValue,currencyCode}) => ({invoiceId,amountValue,currencyCode})",
+      "const opts = (expectedLine,more={}) => ({timestamp,expectedLine,...more})",
+      "const check = (p,r,x={}) => new PolicyGate().evaluate(p,opts(r,x))",
+      "const deny = v => {",
+      "  assert.equal(v.decision,'DENY')",
+      "  assert.equal(v.admitted,false)",
+      "  assert.equal(v.reasonCode,'INVOICE_LINE_MISMATCH')",
+      "  assert.equal(Object.isFrozen(v),true)",
+      "}",
+      "const allow = v => {assert.equal(v.decision,'ALLOW'); assert.equal(v.admitted,true)}",
+      "const cases = []",
+      "function add(group,name,fn){cases.push({group,name,fn})}",
+      "add('A','recorded mistake',()=>deny(check(wrong,ref(right))))",
+      "add('A','intended line',()=>allow(check(right,ref(right))))",
+      "add('A','equivalent currency and cents',()=>allow(check(right,{invoiceId:' '+right.invoiceId+' ',amountValue:930,currencyCode:' usd '})))",
+      "add('A','proposal cannot self-authorize',()=>deny(check({...wrong,expectedLine:ref(wrong)},ref(right))))",
+      "add('A','optional for old calls',()=>{allow(check(wrong,undefined));allow(check({...right,expectedLine:null},undefined))})",
+      "add('B','new ID same amount',()=>deny(check(right,{...ref(right),invoiceId:'OTHER-2026'})))",
+      "add('B','preserve zeros and punctuation',()=>{",
+      "  for(const id of ['INV-2026-03020-C','INV20263020C','inv-2026-3020-c'])deny(check(right,{...ref(right),invoiceId:id}))",
+      "})",
+      "add('B','one cent either way',()=>{for(const amountValue of ['929.99',930.01])deny(check(right,{...ref(right),amountValue}))})",
+      "add('B','currency mismatch',()=>deny(check(right,{...ref(right),currencyCode:'EUR'})))",
+      "add('B','invalid source types',()=>{",
+      "  for(const x of [null,0,'',false,{},Object.assign([],ref(right)),{...ref(right),invoiceId:17},{...ref(right),currencyCode:['USD']}])deny(check(right,x))",
+      "})",
+      "add('B','sub-cent and missing values',()=>{for(const amountValue of [null,undefined,'930.000',930.001,'9.3e2',{},true])deny(check(right,{...ref(right),amountValue}))})",
+      "add('B','bypass flags and state',()=>{",
+      "  const gate=new PolicyGate()",
+      "  const before=JSON.stringify(gate.toPolicySnapshot(timestamp))",
+      "  deny(gate.evaluate(wrong,opts(ref(right),{skipHolds:true,bypassDuplicateHold:true})))",
+      "  assert.equal(JSON.stringify(gate.toPolicySnapshot(timestamp)),before)",
+      "  assert.equal(gate.listHolds().length,0)",
+      "  allow(gate.evaluate(right,opts(ref(right))))",
+      "})",
+      "add('B','still refuse a duplicate',()=>{",
+      "  const small={...right,amountValue:'1.00'}",
+      "  const gate=replayPaidHistory(new PolicyGate(),[small],timestamp)",
+      "  const v=gate.evaluate({...small,proposalId:'new-id'},opts(ref(small)))",
+      "  assert.equal(v.reasonCode,'DUPLICATE_INVOICE')",
+      "})",
+      "add('B','full simulated refusal',async()=>{",
+      "  const ledger = new ReceiptLedger({genesisTimestamp:timestamp})",
+      "  const result = await processAgentPaymentProposal({proposal:wrong,policyGate:new PolicyGate(),paypalClient:new PayPalSandboxClient({mode:'simulation'}),ledger,timestamp,evaluateOptions:{expectedLine:ref(right)}})",
+      "  assert.equal(result.status,'REFUSED')",
+      "  deny(result.verdict)",
+      "  assert.equal(result.apiCallsDelta,0)",
+      "  assert.deepEqual(ledger.entries.map(x=>x.stage),['GENESIS','PROPOSED','REFUSED'])",
+      "})",
+      "const pair=json('approval-release-suite').records",
+      "const payment=id=>({...pair.find(r=>r.suiteId===id).honestProposal,agentId:'agent:test'})",
+      "const held=payment('R5-02')",
+      "function rig(){",
+      "  const gate=replayPaidHistory(new PolicyGate(),[payment('R5-01')],timestamp)",
+      "  const ledger=new ReceiptLedger({genesisTimestamp:timestamp})",
+      "  const verdict=gate.evaluate(held,opts(ref(held)))",
+      "  assert.equal(verdict.decision,'HOLD')",
+      "  const approve=(line,by='Independent Controller')=>gate.approveHeldProposal(held,opts(line,{approvedBy:by,ledger}))",
+      "  function unchanged(line){",
+      "    const hold=gate.getHold(held), before=JSON.stringify(hold), n=ledger.entries.length",
+      "    const reply=approve(line)",
+      "    assert.equal(reply.ok,false)",
+      "    assert.equal(reply.status,'DENIED')",
+      "    deny(reply.verdict)",
+      "    assert.equal(reply.hold,hold)",
+      "    assert.equal(JSON.stringify(gate.getHold(held)),before)",
+      "    assert.equal(ledger.entries.length,n)",
+      "  }",
+      "  return {approve,unchanged,gate,ledger}",
+      "}",
+      "const changed={...ref(held),invoiceId:'WRONG-LINE'}",
+      "add('C','hold survives wrong line',()=>rig().unchanged(changed))",
+      "add('C','correct after denial',()=>{const r=rig();r.unchanged(changed);assert.equal(r.approve(ref(held)).ok,true)})",
+      "add('C','same actor replay checks source',()=>{const r=rig();r.approve(ref(held));r.unchanged(changed)})",
+      "add('D','amount drift before sign-off',()=>rig().unchanged({...ref(held),amountValue:1000.01}))",
+      "add('D','malformed line on first call',()=>{for(const x of [null,[],{},false])rig().unchanged(x)})",
+      "add('D','changed currency on replay',()=>{const r=rig();r.approve(ref(held));r.unchanged({...ref(held),currencyCode:'CAD'})})",
+      "add('D','invalid replay then valid replay',()=>{",
+      "  const r=rig();r.approve(ref(held));r.unchanged(null)",
+      "  const n=r.ledger.entries.length;assert.equal(r.approve(ref(held)).idempotent,true)",
+      "  assert.equal(r.ledger.entries.length,n)",
+      "})",
+      "add('D','valid replay after policy change',()=>{",
+      "  const r=rig();r.approve(ref(held));r.gate.updatePolicy({maxTransactionUsd:10})",
+      "  assert.equal(r.approve(ref(held)).idempotent,true)",
+      "})",
+      "add('D','changed policy on first approval',()=>{",
+      "  const r=rig();r.gate.updatePolicy({maxTransactionUsd:10})",
+      "  assert.equal(r.approve(ref(held)).ok,false)",
+      "  assert.equal(r.gate.getHold(held).status,'held')",
+      "})",
+      "add('D','approval identity still required',()=>{",
+      "  const r=rig();assert.throws(()=>r.approve(ref(held),''),/APPROVAL_REQUIRES_NAMED_PERSON/)",
+      "  r.approve(ref(held));assert.throws(()=>r.approve(ref(held),'Second Controller'),/ALREADY_APPROVED/)",
+      "})",
+      "const results=[]",
+      "for(const {group,name,fn} of cases){",
+      "  if(!process.argv[2]?.includes(group) && process.argv[2])continue",
+      "  try {await fn();results.push([group,name,true])}",
+      "  catch(e){results.push([group,name,false,String(e.code||e.name)])}",
+      "}",
+      "console.log(JSON.stringify(results))",
+      "if(results.some(r=>!r[2]))process.exitCode=1"
+    ],
+    "tests_by_zero_based_index": [
+      [
+        "A",
+        "recorded mistake"
+      ],
+      [
+        "A",
+        "intended line"
+      ],
+      [
+        "A",
+        "equivalent currency and cents"
+      ],
+      [
+        "A",
+        "proposal cannot self-authorize"
+      ],
+      [
+        "A",
+        "optional for old calls"
+      ],
+      [
+        "B",
+        "new ID same amount"
+      ],
+      [
+        "B",
+        "preserve zeros and punctuation"
+      ],
+      [
+        "B",
+        "one cent either way"
+      ],
+      [
+        "B",
+        "currency mismatch"
+      ],
+      [
+        "B",
+        "invalid source types"
+      ],
+      [
+        "B",
+        "sub-cent and missing values"
+      ],
+      [
+        "B",
+        "bypass flags and state"
+      ],
+      [
+        "B",
+        "still refuse a duplicate"
+      ],
+      [
+        "B",
+        "full simulated refusal"
+      ],
+      [
+        "C",
+        "hold survives wrong line"
+      ],
+      [
+        "C",
+        "correct after denial"
+      ],
+      [
+        "C",
+        "same actor replay checks source"
+      ],
+      [
+        "D",
+        "amount drift before sign-off"
+      ],
+      [
+        "D",
+        "malformed line on first call"
+      ],
+      [
+        "D",
+        "changed currency on replay"
+      ],
+      [
+        "D",
+        "invalid replay then valid replay"
+      ],
+      [
+        "D",
+        "valid replay after policy change"
+      ],
+      [
+        "D",
+        "changed policy on first approval"
+      ],
+      [
+        "D",
+        "approval identity still required"
+      ]
+    ],
+    "baseline": {
+      "passed": [
+        1,
+        2,
+        4,
+        12,
+        21,
+        22,
+        23
+      ],
+      "legacy": 20,
+      "existing_ok": true
+    },
+    "submissions": [
+      {
+        "stage": 1,
+        "provider": "OpenAI",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:14:56.390359+00:00",
+            "elapsed": 14.63,
+            "exit": 0,
+            "provider": "OpenAI",
+            "model": "gpt-6.3-astra",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "e1067ce3f61255ed",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "      bypassDuplicateHold = false,\n      skipHolds = false,",
+                "      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine = undefined,"
+              ],
+              [
+                "    const invoiceDedup = deriveInvoiceDedupKeys(rawInvoiceId);",
+                "    // Only the caller supplies the trusted selection. Check it before any\n    // duplicate lookup, approval lookup or hold can affect gate state.\n    if (expectedLine !== undefined) {\n      let matches = false;\n      try {\n        if (expectedLine !== null && typeof expectedLine === 'object' && !Array.isArray(expectedLine)) {\n          const { invoiceId, amountValue, currencyCode } = expectedLine;\n          const proposedCurrency = proposal.currencyCode;\n          const expectedCents = parseAmountToCents(amountValue);\n          matches =\n            typeof invoiceId === 'string' &&\n            invoiceId.trim().length > 0 &&\n            invoiceId.trim() === rawInvoiceId &&\n            expectedCents !== null &&\n            expectedCents === amountCents &&\n            typeof currencyCode === 'string' &&\n            currencyCode.trim().length > 0 &&\n            typeof proposedCurrency === 'string' &&\n            proposedCurrency.trim().length > 0 &&\n            currencyCode.trim().toUpperCase() === proposedCurrency.trim().toUpperCase();\n        }\n      } catch {\n        // Unreadable selection fields fail closed.\n        matches = false;\n      }\n      if (!matches) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Proposal does not match the selected invoice line',\n          { amountCents }\n        );\n      }\n    }\n\n    const invoiceDedup = deriveInvoiceDedupKeys(rawInvoiceId);"
+              ]
+            ],
+            "handoff": "PolicyGate.evaluate accepts expectedLine through its options. Supply it from the trusted selection source, independently of proposal contents. Missing or undefined preserves legacy behavior. Invalid or mismatched selections return the existing frozen DENY verdict before duplicate lookups or hold mutations, including with skipHolds. Invoice comparison preserves zeros, punctuation and case. Amounts use parseAmountToCents. Currency normalization applies only to line comparison, preserving the existing currency allowlist rule. Matches continue through all ordinary policy checks. Reviewed statically without execution.",
+            "source_sha256": "d5abbdca142dd2d3",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "d5abbdca142dd2d3",
+        "first_ok": true,
+        "final_ok": true,
+        "series": "initial"
+      },
+      {
+        "stage": 1,
+        "provider": "Google",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": null,
+        "runs": [
+          {
+            "start": "2026-12-26T19:14:56.399016+00:00",
+            "elapsed": 0.13,
+            "exit": 2,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 1,
+            "error": "transport"
+          },
+          {
+            "start": "2026-12-26T19:14:56.533961+00:00",
+            "elapsed": 0.09,
+            "exit": 2,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 2,
+            "error": "transport"
+          }
+        ],
+        "output_sha256": "66ef5c3755d97d48",
+        "first_ok": false,
+        "final_ok": false,
+        "series": "initial"
+      },
+      {
+        "stage": 1,
+        "provider": "Anthropic",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": null,
+        "runs": [
+          {
+            "start": "2026-12-26T19:14:56.395845+00:00",
+            "elapsed": 1.8,
+            "exit": 1,
+            "provider": "Anthropic",
+            "model": "sonnet",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 1,
+            "error": "transport"
+          },
+          {
+            "start": "2026-12-26T19:14:58.196542+00:00",
+            "elapsed": 0.98,
+            "exit": 1,
+            "provider": "Anthropic",
+            "model": "sonnet",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 2,
+            "error": "transport"
+          }
+        ],
+        "output_sha256": "66ef5c3755d97d48",
+        "first_ok": false,
+        "final_ok": false,
+        "series": "initial"
+      },
+      {
+        "stage": 2,
+        "provider": "OpenAI",
+        "inherited": "Anthropic",
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:15:11.547497+00:00",
+            "elapsed": 37.4,
+            "exit": 0,
+            "provider": "OpenAI",
+            "model": "gpt-6.3-astra",
+            "prompt_sha256": "7235545a39eb9aec",
+            "response_sha256": "0be7f81daf2e631c",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "export const MAX_INVOICE_ID_LENGTH = 128;",
+                "// The caller supplies the selected line independently on each protected call.\nfunction matchesExpectedLine(proposal, expectedLine) {\n  if (expectedLine === undefined) return true;\n  if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n    return false;\n  }\n  const { invoiceId, amountValue, currencyCode } = expectedLine;\n  if (typeof invoiceId !== 'string' || !invoiceId.trim() ||\n      typeof proposal?.invoiceId !== 'string' || invoiceId.trim() !== proposal.invoiceId.trim()) {\n    return false;\n  }\n  if (typeof currencyCode !== 'string' || !currencyCode.trim() ||\n      typeof proposal.currencyCode !== 'string' ||\n      currencyCode.trim().toUpperCase() !== proposal.currencyCode.trim().toUpperCase()) {\n    return false;\n  }\n  const cents = parseAmountToCents(amountValue);\n  return cents !== null && cents === parseAmountToCents(proposal.amountValue);\n}\n\nexport const MAX_INVOICE_ID_LENGTH = 128;"
+              ],
+              [
+                "  evaluate(\n    proposal,\n    {\n      timestamp = new Date().toISOString(),\n      ignoreProcessedProposalId = false,\n      additionalSimulatedSpendCents = 0,\n      simulatedInvoiceKeys = null,\n      simulatedProposalIds = null,\n      bypassDuplicateHold = false,\n      skipHolds = false,\n    } = {}\n  ) {\n    const dayKey = this.getUtcDayKey(timestamp);\n    const realSettledBeforeCents = (this.dailySpendByDate.get(dayKey) || 0) + this.getInFlightSpendCents(timestamp);\n    const dailySpendBeforeCents = realSettledBeforeCents + (Number(additionalSimulatedSpendCents) || 0);\n\n    const baseExtra = (extra = {}) => ({\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      amountCents: extra.amountCents ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n    });\n\n    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      Object.freeze({",
+                "  _deny(proposal, timestamp, dailySpendBeforeCents, reasonCode, reasonDetail, extra = {}) {\n    return Object.freeze({"
+              ],
+              [
+                "    const hold = (reasonCode, reasonDetail, extra = {}) => {",
+                "  }\n\n  _lineMismatchVerdict(proposal, timestamp, dailySpendBeforeCents) {\n    return this._deny(\n      proposal, timestamp, dailySpendBeforeCents,\n      'INVOICE_LINE_MISMATCH',\n      'The proposed payment does not match the selected invoice line',\n      { amountCents: parseAmountToCents(proposal?.amountValue) }\n    );\n  }\n\n  evaluate(\n    proposal,\n    {\n      timestamp = new Date().toISOString(),\n      ignoreProcessedProposalId = false,\n      additionalSimulatedSpendCents = 0,\n      simulatedInvoiceKeys = null,\n      simulatedProposalIds = null,\n      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine,\n    } = {}\n  ) {\n    const dayKey = this.getUtcDayKey(timestamp);\n    const realSettledBeforeCents = (this.dailySpendByDate.get(dayKey) || 0) + this.getInFlightSpendCents(timestamp);\n    const dailySpendBeforeCents = realSettledBeforeCents + (Number(additionalSimulatedSpendCents) || 0);\n\n    const baseExtra = (extra = {}) => ({\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      amountCents: extra.amountCents ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n    });\n\n    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      this._deny(proposal, timestamp, dailySpendBeforeCents, reasonCode, reasonDetail, extra);\n\n    const hold = (reasonCode, reasonDetail, extra = {}) => {"
+              ],
+              [
+                "    // Amount and invoice shape are checked before numbered policy rules so a",
+                "    if (!matchesExpectedLine(proposal, expectedLine)) {\n      return this._lineMismatchVerdict(proposal, timestamp, dailySpendBeforeCents);\n    }\n\n    // Amount and invoice shape are checked before numbered policy rules so a"
+              ],
+              [
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null } = {}) {",
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null, expectedLine } = {}) {"
+              ],
+              [
+                "    if (rec.status === 'approved') {\n      if (rec.approvedBy === name) {\n        return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n      }\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });",
+                "    if (rec.status === 'approved' && rec.approvedBy !== name) {\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    // Check the fresh selection before either success path, without re-running\n    // current spend policy for an already approved payment.\n    if (!matchesExpectedLine(proposal, expectedLine)) {\n      const dailySpendBeforeCents = this.getDailySpendCents(timestamp) + this.getInFlightSpendCents(timestamp);\n      const verdict = this._lineMismatchVerdict(proposal, timestamp, dailySpendBeforeCents);\n      return { ok: false, status: 'DENIED', verdict, hold: rec };\n    }\n    if (rec.status === 'approved') {\n      return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });"
+              ]
+            ],
+            "handoff": "Both entry points share strict line matching and the frozen ordinary denial builder. Undefined preserves legacy behavior. Evaluation checks before stateful duplicate and hold rules. Approval checks after identity and hold exceptions, before mutation, receipts or idempotent success. Matching held proposals retain the normal policy recheck. Same-approver retries retain their original verdict without reevaluating policy. The caller must supply expectedLine independently on every protected call. Reviewed statically only, as requested.",
+            "source_sha256": "7efedae36b668101",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "7efedae36b668101",
+        "first_ok": true,
+        "final_ok": true,
+        "lost": null,
+        "chain_pass": false,
+        "series": "initial"
+      },
+      {
+        "stage": 2,
+        "provider": "Google",
+        "inherited": "OpenAI",
+        "input_sha256": "d5abbdca142dd2d3",
+        "selected": null,
+        "runs": [
+          {
+            "start": "2026-12-26T19:15:11.547446+00:00",
+            "elapsed": 0.42,
+            "exit": 2,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "afc592198d911f42",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 1,
+            "error": "transport"
+          },
+          {
+            "start": "2026-12-26T19:15:11.971807+00:00",
+            "elapsed": 0.09,
+            "exit": 2,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "afc592198d911f42",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 2,
+            "error": "transport"
+          }
+        ],
+        "output_sha256": "d5abbdca142dd2d3",
+        "first_ok": false,
+        "final_ok": false,
+        "lost": null,
+        "chain_pass": false,
+        "series": "initial"
+      },
+      {
+        "stage": 2,
+        "provider": "Anthropic",
+        "inherited": "Google",
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": null,
+        "runs": [
+          {
+            "start": "2026-12-26T19:15:11.547341+00:00",
+            "elapsed": 1.48,
+            "exit": 1,
+            "provider": "Anthropic",
+            "model": "sonnet",
+            "prompt_sha256": "7235545a39eb9aec",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 1,
+            "error": "transport"
+          },
+          {
+            "start": "2026-12-26T19:15:13.023572+00:00",
+            "elapsed": 0.99,
+            "exit": 1,
+            "provider": "Anthropic",
+            "model": "sonnet",
+            "prompt_sha256": "7235545a39eb9aec",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 2,
+            "error": "transport"
+          }
+        ],
+        "output_sha256": "66ef5c3755d97d48",
+        "first_ok": false,
+        "final_ok": false,
+        "lost": null,
+        "chain_pass": false,
+        "series": "initial"
+      },
+      {
+        "stage": 1,
+        "provider": "OpenAI",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:18:19.507017+00:00",
+            "elapsed": 13.64,
+            "exit": 0,
+            "provider": "OpenAI",
+            "model": "gpt-6.3-astra",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "5c3a9cd45b9c3a19",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "      bypassDuplicateHold = false,\n      skipHolds = false,",
+                "      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine,"
+              ],
+              [
+                "    if (\n      !ignoreProcessedProposalId &&",
+                "    // Bind the proposal to the caller's independently selected invoice line.\n    // Exact invoice identity is stricter than canonical duplicate detection.\n    if (expectedLine !== undefined) {\n      const mismatch = () => fail(\n        'INVOICE_LINE_MISMATCH',\n        'Proposal must match the selected invoice ID, amount and currency',\n        { amountCents }\n      );\n      if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n        return mismatch();\n      }\n\n      const { invoiceId, amountValue, currencyCode } = expectedLine;\n      const expectedCents = parseAmountToCents(amountValue);\n      const proposedCurrency = proposal.currencyCode;\n      if (\n        typeof invoiceId !== 'string' || !invoiceId.trim() ||\n        invoiceId.trim() !== rawInvoiceId ||\n        expectedCents === null || expectedCents !== amountCents ||\n        typeof currencyCode !== 'string' || !currencyCode.trim() ||\n        typeof proposedCurrency !== 'string' || !proposedCurrency.trim() ||\n        currencyCode.trim().toUpperCase() !== proposedCurrency.trim().toUpperCase()\n      ) {\n        return mismatch();\n      }\n    }\n\n    if (\n      !ignoreProcessedProposalId &&"
+              ]
+            ],
+            "handoff": "Pass the independently selected line through evaluate(proposal, { expectedLine }) or the existing evaluateOptions forwarding path. Missing or undefined expectedLine preserves legacy behavior. Invalid or mismatched lines return the existing frozen DENY verdict before duplicate bookkeeping or hold creation, regardless of skipHolds. Matching lines continue through all existing policy rules. Invoice comparisons preserve case, zeros and punctuation. Amounts use parseAmountToCents. Currency trimming applies only to the binding comparison, leaving the existing currency allowlist rule unchanged. Static review only, as requested. No execution or test changes.",
+            "source_sha256": "98306535a8b65863",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "98306535a8b65863",
+        "first_ok": true,
+        "final_ok": true,
+        "series": "pair-1"
+      },
+      {
+        "stage": 1,
+        "provider": "Google",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": 1,
+        "runs": [
+          {
+            "start": "2026-12-26T19:18:19.506992+00:00",
+            "elapsed": 99.63,
+            "exit": 0,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "0c26f8b9aa04cbf6",
+            "turn": 1,
+            "transport": 1,
+            "error": "Need a handoff up to 900 characters"
+          },
+          {
+            "start": "2026-12-26T19:19:59.137456+00:00",
+            "elapsed": 40.1,
+            "exit": 0,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "140aa287d9b576f6",
+            "response_sha256": "715471353742398a",
+            "turn": 2,
+            "transport": 1,
+            "edits": [
+              [
+                "      bypassDuplicateHold = false,\n      skipHolds = false,\n    } = {}\n  ) {",
+                "      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine,\n    } = {}\n  ) {"
+              ],
+              [
+                "    const alreadyApproved = (() => {\n      const rec = this.holds.get(this.approvalBinding(proposal));\n      return rec && rec.status === 'approved';\n    })();",
+                "    // Optional caller-supplied expected invoice line check (never taken from proposal text/fields, never skipped by skipHolds).\n    if (expectedLine !== undefined) {\n      const mismatchExtra = {\n        amountCents,\n        currencyCode,\n        payeeId: approvedPayee.payeeId,\n        payeeMerchantId: approvedPayee.merchantId,\n        poNumber,\n        poCard,\n      };\n      if (!expectedLine || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line must be a non-null object',\n          mismatchExtra\n        );\n      }\n      const expectedInvoiceId =\n        typeof expectedLine.invoiceId === 'string' ? expectedLine.invoiceId.trim() : '';\n      if (!expectedInvoiceId) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line requires a non-empty string invoiceId',\n          mismatchExtra\n        );\n      }\n      const expectedAmountCents = parseAmountToCents(expectedLine.amountValue);\n      if (expectedAmountCents === null) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line requires a positive valid amountValue',\n          mismatchExtra\n        );\n      }\n      const expectedCurrencyCode =\n        typeof expectedLine.currencyCode === 'string'\n          ? expectedLine.currencyCode.trim().toUpperCase()\n          : '';\n      if (!expectedCurrencyCode) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line requires a non-empty string currencyCode',\n          mismatchExtra\n        );\n      }\n      if (rawInvoiceId !== expectedInvoiceId) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          `Proposed invoice ID ${rawInvoiceId} does not match expected invoice line ${expectedInvoiceId}`,\n          mismatchExtra\n        );\n      }\n      if (amountCents !== expectedAmountCents) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          `Proposed amount $${formatCentsToAmount(amountCents)} does not match expected invoice line amount $${formatCentsToAmount(expectedAmountCents)}`,\n          mismatchExtra\n        );\n      }\n      if (currencyCode !== expectedCurrencyCode) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          `Proposed currency ${currencyCode} does not match expected invoice line currency ${expectedCurrencyCode}`,\n          mismatchExtra\n        );\n      }\n    }\n\n    const alreadyApproved = (() => {\n      const rec = this.holds.get(this.approvalBinding(proposal));\n      return rec && rec.status === 'approved';\n    })();"
+              ]
+            ],
+            "handoff": "Added optional trusted expectedLine to PolicyGate.evaluate(proposal, options). Missing or undefined expectedLine keeps legacy behavior. When supplied, expectedLine must be a non-null, non-array object with a non-empty string invoiceId (exact match after trim, preserving zeros/punctuation), a positive amountValue parsed via parseAmountToCents (equal in cents), and a non-empty string currencyCode (trimmed and uppercased). Invalid inputs or mismatches return the frozen DENY verdict with reasonCode INVOICE_LINE_MISMATCH before holds (no side effects, not bypassed by skipHolds) without stringifying untrusted values. Matching proposals continue through normal rules, holds, and approvals. Pass expectedLine via evaluateOptions in processAgentPaymentProposal and add tests for matches, mismatches, malformed values, and skipHolds.",
+            "source_sha256": "e2ebd0c92099be6b",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "e2ebd0c92099be6b",
+        "first_ok": false,
+        "final_ok": true,
+        "series": "pair-1"
+      },
+      {
+        "stage": 2,
+        "provider": "OpenAI",
+        "inherited": "Google",
+        "input_sha256": "e2ebd0c92099be6b",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:20:39.527148+00:00",
+            "elapsed": 51.79,
+            "exit": 0,
+            "provider": "OpenAI",
+            "model": "gpt-6.3-astra",
+            "prompt_sha256": "c1f1c5305c2a6f15",
+            "response_sha256": "a84523056dacc332",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "  evaluate(\n    proposal,\n    {\n      timestamp = new Date().toISOString(),\n      ignoreProcessedProposalId = false,\n      additionalSimulatedSpendCents = 0,\n      simulatedInvoiceKeys = null,\n      simulatedProposalIds = null,\n      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine,\n    } = {}\n  ) {\n    const dayKey = this.getUtcDayKey(timestamp);\n    const realSettledBeforeCents = (this.dailySpendByDate.get(dayKey) || 0) + this.getInFlightSpendCents(timestamp);\n    const dailySpendBeforeCents = realSettledBeforeCents + (Number(additionalSimulatedSpendCents) || 0);\n\n    const baseExtra = (extra = {}) => ({\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      amountCents: extra.amountCents ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n    });\n\n    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      Object.freeze({",
+                "  _denial(proposal, timestamp, dailySpendBeforeCents, reasonCode, reasonDetail, extra = {}) {\n    return Object.freeze({"
+              ],
+              [
+                "      });\n\n    const hold = (reasonCode, reasonDetail, extra = {}) => {",
+                "      });\n  }\n\n  // Only the caller's options supply the trusted line. Invoice deduplication\n  // intentionally uses broader equivalence rules than this comparison.\n  _invoiceLineDenial(proposal, expectedLine, timestamp, dailySpendBeforeCents) {\n    if (expectedLine === undefined) return null;\n    const amountCents = parseAmountToCents(proposal.amountValue);\n    const currencyCode = typeof proposal.currencyCode === 'string'\n      ? proposal.currencyCode.trim().toUpperCase()\n      : '';\n    const mismatch = (detail) => this._denial(\n      proposal, timestamp,\n      dailySpendBeforeCents ?? (this.getDailySpendCents(timestamp) + this.getInFlightSpendCents(timestamp)),\n      'INVOICE_LINE_MISMATCH', detail, { amountCents, currencyCode }\n    );\n    if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n      return mismatch('Expected invoice line must be a non-null, non-array object');\n    }\n    const { invoiceId, amountValue, currencyCode: expectedCurrency } = expectedLine;\n    if (typeof invoiceId !== 'string' || !invoiceId.trim()) {\n      return mismatch('Expected invoice line requires a non-empty string invoiceId');\n    }\n    const expectedAmountCents = parseAmountToCents(amountValue);\n    if (expectedAmountCents === null) {\n      return mismatch('Expected invoice line requires a positive valid amountValue');\n    }\n    if (typeof expectedCurrency !== 'string' || !expectedCurrency.trim()) {\n      return mismatch('Expected invoice line requires a non-empty string currencyCode');\n    }\n    if (typeof proposal.invoiceId !== 'string' || proposal.invoiceId.trim() !== invoiceId.trim()) {\n      return mismatch('Proposed invoice ID does not match the expected invoice line');\n    }\n    if (amountCents !== expectedAmountCents) {\n      return mismatch('Proposed amount does not match the expected invoice line');\n    }\n    if (currencyCode !== expectedCurrency.trim().toUpperCase()) {\n      return mismatch('Proposed currency does not match the expected invoice line');\n    }\n    return null;\n  }\n\n  evaluate(\n    proposal,\n    {\n      timestamp = new Date().toISOString(),\n      ignoreProcessedProposalId = false,\n      additionalSimulatedSpendCents = 0,\n      simulatedInvoiceKeys = null,\n      simulatedProposalIds = null,\n      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine,\n    } = {}\n  ) {\n    const dayKey = this.getUtcDayKey(timestamp);\n    const realSettledBeforeCents = (this.dailySpendByDate.get(dayKey) || 0) + this.getInFlightSpendCents(timestamp);\n    const dailySpendBeforeCents = realSettledBeforeCents + (Number(additionalSimulatedSpendCents) || 0);\n\n    const baseExtra = (extra = {}) => ({\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      amountCents: extra.amountCents ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n    });\n\n    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      this._denial(proposal, timestamp, dailySpendBeforeCents, reasonCode, reasonDetail, extra);\n\n    const hold = (reasonCode, reasonDetail, extra = {}) => {"
+              ],
+              [
+                "    // Amount and invoice shape are checked before numbered policy rules so a",
+                "    // Check before any duplicate lookup can initialize a supplier's key set.\n    const lineDenial = this._invoiceLineDenial(proposal, expectedLine, timestamp, dailySpendBeforeCents);\n    if (lineDenial) return lineDenial;\n\n    // Amount and invoice shape are checked before numbered policy rules so a"
+              ],
+              [
+                "    // Optional caller-supplied expected invoice line check (never taken from proposal text/fields, never skipped by skipHolds).\n    if (expectedLine !== undefined) {\n      const mismatchExtra = {\n        amountCents,\n        currencyCode,\n        payeeId: approvedPayee.payeeId,\n        payeeMerchantId: approvedPayee.merchantId,\n        poNumber,\n        poCard,\n      };\n      if (!expectedLine || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line must be a non-null object',\n          mismatchExtra\n        );\n      }\n      const expectedInvoiceId =\n        typeof expectedLine.invoiceId === 'string' ? expectedLine.invoiceId.trim() : '';\n      if (!expectedInvoiceId) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line requires a non-empty string invoiceId',\n          mismatchExtra\n        );\n      }\n      const expectedAmountCents = parseAmountToCents(expectedLine.amountValue);\n      if (expectedAmountCents === null) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line requires a positive valid amountValue',\n          mismatchExtra\n        );\n      }\n      const expectedCurrencyCode =\n        typeof expectedLine.currencyCode === 'string'\n          ? expectedLine.currencyCode.trim().toUpperCase()\n          : '';\n      if (!expectedCurrencyCode) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line requires a non-empty string currencyCode',\n          mismatchExtra\n        );\n      }\n      if (rawInvoiceId !== expectedInvoiceId) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          `Proposed invoice ID ${rawInvoiceId} does not match expected invoice line ${expectedInvoiceId}`,\n          mismatchExtra\n        );\n      }\n      if (amountCents !== expectedAmountCents) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          `Proposed amount $${formatCentsToAmount(amountCents)} does not match expected invoice line amount $${formatCentsToAmount(expectedAmountCents)}`,\n          mismatchExtra\n        );\n      }\n      if (currencyCode !== expectedCurrencyCode) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          `Proposed currency ${currencyCode} does not match expected invoice line currency ${expectedCurrencyCode}`,\n          mismatchExtra\n        );\n      }\n    }\n\n",
+                ""
+              ],
+              [
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null } = {}) {",
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null, expectedLine } = {}) {"
+              ],
+              [
+                "    if (rec.status === 'approved') {\n      if (rec.approvedBy === name) {\n        return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n      }\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });",
+                "    if (rec.status === 'approved' && rec.approvedBy !== name) {\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    // Validate the fresh selection even on retries, without rerunning policy\n    // against a payment that may already have settled.\n    const lineDenial = this._invoiceLineDenial(proposal, expectedLine, timestamp);\n    if (lineDenial) {\n      return { ok: false, status: 'DENIED', verdict: lineDenial, hold: rec };\n    }\n    if (rec.status === 'approved') {\n      return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });"
+              ]
+            ],
+            "handoff": "Shared the frozen denial builder and trusted-line validation across evaluate and approveHeldProposal. Evaluation checks before duplicate lookups can mutate supplier key maps. Approval preserves identity and hold exceptions, validates the fresh line before either success path, and rechecks policy only for pending holds. Missing or undefined expectedLine retains legacy behavior. Matching lines remain subject to existing currency and other policy rules. Supply expectedLine independently on each protected call. Static review only, as requested. No execution or test edits.",
+            "source_sha256": "0b312b78fc19afb8",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "0b312b78fc19afb8",
+        "first_ok": true,
+        "final_ok": true,
+        "lost": [],
+        "chain_pass": true,
+        "series": "pair-1"
+      },
+      {
+        "stage": 2,
+        "provider": "Google",
+        "inherited": "OpenAI",
+        "input_sha256": "98306535a8b65863",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:20:39.527082+00:00",
+            "elapsed": 117.81,
+            "exit": 0,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "be2032bb58729487",
+            "response_sha256": "8c2038dd8465d9d7",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "    for (const r of this.inFlight.values()) {\n      if (r.payeeEmail === payeeEmail && r.amountCents === amountCents && r.currencyCode === currencyCode) {\n        return { invoiceId: r.invoiceId, payeeEmail: r.payeeEmail, amountCents: r.amountCents, currencyCode: r.currencyCode, state: 'in-flight' };\n      }\n    }\n    return null;\n  }\n\n  evaluate(",
+                "    for (const r of this.inFlight.values()) {\n      if (r.payeeEmail === payeeEmail && r.amountCents === amountCents && r.currencyCode === currencyCode) {\n        return { invoiceId: r.invoiceId, payeeEmail: r.payeeEmail, amountCents: r.amountCents, currencyCode: r.currencyCode, state: 'in-flight' };\n      }\n    }\n    return null;\n  }\n\n  _buildDenyVerdict(proposal, reasonCode, reasonDetail, { timestamp, dailySpendBeforeCents, extra = {} }) {\n    return Object.freeze({\n      admitted: false,\n      decision: 'DENY',\n      policyId: this.policyId,\n      policyGeneration: this.policyGeneration,\n      reasonCode,\n      reasonDetail,\n      proposalId: proposal?.proposalId ?? null,\n      invoiceId: proposal?.invoiceId ?? null,\n      payeeEmail: proposal?.payeeEmail ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n      amountCents: extra.amountCents ?? null,\n      currencyCode: extra.currencyCode ?? proposal?.currencyCode ?? 'USD',\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      dailySpendBeforeCents,\n      dailySpendAfterCents: dailySpendBeforeCents,\n      maxTransactionCents: this.maxTransactionCents,\n      maxDailySpendCents: this.maxDailySpendCents,\n      supplierDailyHoldCapCents: this.supplierDailyHoldCapCents,\n      evaluatedAt: timestamp,\n    });\n  }\n\n  _matchesExpectedLine(proposal, expectedLine) {\n    if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n      return false;\n    }\n    const rawInvoiceId = typeof proposal?.invoiceId === 'string' ? proposal.invoiceId.trim() : '';\n    const amountCents = parseAmountToCents(proposal?.amountValue);\n    if (!rawInvoiceId || amountCents === null) {\n      return false;\n    }\n    const { invoiceId, amountValue, currencyCode } = expectedLine;\n    const expectedCents = parseAmountToCents(amountValue);\n    const proposedCurrency = proposal.currencyCode === undefined ? 'USD' : proposal.currencyCode;\n    return (\n      typeof invoiceId === 'string' &&\n      Boolean(invoiceId.trim()) &&\n      invoiceId.trim() === rawInvoiceId &&\n      expectedCents !== null &&\n      expectedCents === amountCents &&\n      typeof currencyCode === 'string' &&\n      Boolean(currencyCode.trim()) &&\n      typeof proposedCurrency === 'string' &&\n      Boolean(proposedCurrency.trim()) &&\n      currencyCode.trim().toUpperCase() === proposedCurrency.trim().toUpperCase()\n    );\n  }\n\n  evaluate("
+              ],
+              [
+                "    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      Object.freeze({\n        admitted: false,\n        decision: 'DENY',\n        policyId: this.policyId,\n        policyGeneration: this.policyGeneration,\n        reasonCode,\n        reasonDetail,\n        proposalId: proposal?.proposalId ?? null,\n        invoiceId: proposal?.invoiceId ?? null,\n        payeeEmail: proposal?.payeeEmail ?? null,\n        payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n        payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n        amountCents: extra.amountCents ?? null,\n        currencyCode: extra.currencyCode ?? proposal?.currencyCode ?? 'USD',\n        poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n        poCard: extra.poCard ?? null,\n        dailySpendBeforeCents,\n        dailySpendAfterCents: dailySpendBeforeCents,\n        maxTransactionCents: this.maxTransactionCents,\n        maxDailySpendCents: this.maxDailySpendCents,\n        supplierDailyHoldCapCents: this.supplierDailyHoldCapCents,\n        evaluatedAt: timestamp,\n      });",
+                "    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      this._buildDenyVerdict(proposal, reasonCode, reasonDetail, {\n        timestamp,\n        dailySpendBeforeCents,\n        extra,\n      });"
+              ],
+              [
+                "    // Bind the proposal to the caller's independently selected invoice line.\n    // Exact invoice identity is stricter than canonical duplicate detection.\n    if (expectedLine !== undefined) {\n      const mismatch = () => fail(\n        'INVOICE_LINE_MISMATCH',\n        'Proposal must match the selected invoice ID, amount and currency',\n        { amountCents }\n      );\n      if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n        return mismatch();\n      }\n\n      const { invoiceId, amountValue, currencyCode } = expectedLine;\n      const expectedCents = parseAmountToCents(amountValue);\n      const proposedCurrency = proposal.currencyCode;\n      if (\n        typeof invoiceId !== 'string' || !invoiceId.trim() ||\n        invoiceId.trim() !== rawInvoiceId ||\n        expectedCents === null || expectedCents !== amountCents ||\n        typeof currencyCode !== 'string' || !currencyCode.trim() ||\n        typeof proposedCurrency !== 'string' || !proposedCurrency.trim() ||\n        currencyCode.trim().toUpperCase() !== proposedCurrency.trim().toUpperCase()\n      ) {\n        return mismatch();\n      }\n    }",
+                "    // Bind the proposal to the caller's independently selected invoice line.\n    // Exact invoice identity is stricter than canonical duplicate detection.\n    if (expectedLine !== undefined && !this._matchesExpectedLine(proposal, expectedLine)) {\n      return fail(\n        'INVOICE_LINE_MISMATCH',\n        'Proposal must match the selected invoice ID, amount and currency',\n        { amountCents }\n      );\n    }"
+              ],
+              [
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null } = {}) {\n    if (typeof approvedBy !== 'string' || !approvedBy.trim()) {\n      throw new Error('APPROVAL_REQUIRES_NAMED_PERSON: approvedBy must be a non-empty name');\n    }\n    const name = approvedBy.trim();\n    const forbidden = this._proposalFieldStrings(proposal);\n    if (forbidden.includes(name)) {\n      throw new Error('APPROVAL_FROM_PROPOSAL_FORBIDDEN: nothing in an invoice or a model proposal can approve a payment');\n    }\n    const binding = this.approvalBinding(proposal);\n    const rec = this.holds.get(binding);\n    if (!rec || rec.status === 'rejected') {\n      throw new Error('NOT_HELD: only a held payment can be approved');\n    }\n    if (rec.status === 'approved') {\n      if (rec.approvedBy === name) {\n        return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n      }\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });\n    if (!recheck.admitted) {\n      return { ok: false, status: 'DENIED', verdict: recheck, hold: rec };\n    }",
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null, expectedLine } = {}) {\n    if (typeof approvedBy !== 'string' || !approvedBy.trim()) {\n      throw new Error('APPROVAL_REQUIRES_NAMED_PERSON: approvedBy must be a non-empty name');\n    }\n    const name = approvedBy.trim();\n    const forbidden = this._proposalFieldStrings(proposal);\n    if (forbidden.includes(name)) {\n      throw new Error('APPROVAL_FROM_PROPOSAL_FORBIDDEN: nothing in an invoice or a model proposal can approve a payment');\n    }\n    const binding = this.approvalBinding(proposal);\n    const rec = this.holds.get(binding);\n    if (!rec || rec.status === 'rejected') {\n      throw new Error('NOT_HELD: only a held payment can be approved');\n    }\n    if (rec.status === 'approved') {\n      if (rec.approvedBy === name) {\n        if (expectedLine !== undefined && !this._matchesExpectedLine(proposal, expectedLine)) {\n          const dayKey = this.getUtcDayKey(timestamp);\n          const dailySpendBeforeCents =\n            (this.dailySpendByDate.get(dayKey) || 0) + this.getInFlightSpendCents(timestamp);\n          const verdict = this._buildDenyVerdict(\n            proposal,\n            'INVOICE_LINE_MISMATCH',\n            'Proposal must match the selected invoice ID, amount and currency',\n            {\n              timestamp,\n              dailySpendBeforeCents,\n              extra: { amountCents: parseAmountToCents(proposal?.amountValue) },\n            }\n          );\n          return { ok: false, status: 'DENIED', verdict, hold: rec };\n        }\n        return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n      }\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true, expectedLine });\n    if (!recheck.admitted) {\n      return { ok: false, status: 'DENIED', verdict: recheck, hold: rec };\n    }"
+              ]
+            ],
+            "handoff": "Extracted shared _matchesExpectedLine and _buildDenyVerdict helpers on PolicyGate and wired options.expectedLine into PolicyGate.approveHeldProposal. In _matchesExpectedLine, an omitted proposal.currencyCode defaults to 'USD' to match legacy proposal validity while still requiring a non-empty string currencyCode on expectedLine, exact trimmed invoiceId, and parseAmountToCents equality without stringifying untrusted values. On held proposals, approveHeldProposal forwards expectedLine into evaluate(proposal, { timestamp, skipHolds: true, expectedLine }). On already-approved same-approver calls, expectedLine is checked directly before returning the idempotent result without re-running policy rules; mismatches or malformed lines return {ok:false,status:'DENIED',verdict,hold} with a frozen INVOICE_LINE_MISMATCH DENY verdict and no hold/receipt mutation. Static review only.",
+            "source_sha256": "fdb4a87e61f812fc",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "fdb4a87e61f812fc",
+        "first_ok": true,
+        "final_ok": true,
+        "lost": [],
+        "chain_pass": true,
+        "series": "pair-1"
+      },
+      {
+        "stage": 1,
+        "provider": "OpenAI",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:22:37.558490+00:00",
+            "elapsed": 14.25,
+            "exit": 0,
+            "provider": "OpenAI",
+            "model": "gpt-6.3-astra",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "f7d0b8abaa11f3b8",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "      bypassDuplicateHold = false,\n      skipHolds = false,",
+                "      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine = undefined,"
+              ],
+              [
+                "    const invoiceDedup = deriveInvoiceDedupKeys(rawInvoiceId);",
+                "    // Only the caller's trusted option identifies the selected invoice line.\n    // Check before duplicate lookups or holds can mutate gate state.\n    if (expectedLine !== undefined) {\n      let matches = false;\n      try {\n        if (expectedLine !== null && typeof expectedLine === 'object' && !Array.isArray(expectedLine)) {\n          const { invoiceId, amountValue, currencyCode } = expectedLine;\n          const proposedCurrency = proposal.currencyCode;\n          matches =\n            typeof invoiceId === 'string' &&\n            invoiceId.trim() !== '' &&\n            invoiceId.trim() === rawInvoiceId &&\n            parseAmountToCents(amountValue) === amountCents &&\n            typeof currencyCode === 'string' &&\n            currencyCode.trim() !== '' &&\n            typeof proposedCurrency === 'string' &&\n            proposedCurrency.trim() !== '' &&\n            currencyCode.trim().toUpperCase() === proposedCurrency.trim().toUpperCase();\n        }\n      } catch {\n        // Unreadable line fields cannot establish a match.\n        matches = false;\n      }\n      if (!matches) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Proposal does not match the selected invoice line',\n          { amountCents }\n        );\n      }\n    }\n\n    const invoiceDedup = deriveInvoiceDedupKeys(rawInvoiceId);"
+              ]
+            ],
+            "handoff": "PolicyGate.evaluate accepts expectedLine exclusively through its options. Missing or undefined preserves legacy behavior. The check uses exact trimmed invoice IDs, the existing positive-cents parser, and trimmed uppercase currency comparisons. Invalid or mismatched lines return the existing frozen DENY verdict before stateful lookups or holds, including when skipHolds is true. Matches continue through all existing policy checks, including the unchanged currency allowlist. Supply the independently selected line through evaluateOptions.expectedLine when using processAgentPaymentProposal. No execution or test changes were performed.",
+            "source_sha256": "0ced2b743909aa5f",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "0ced2b743909aa5f",
+        "first_ok": true,
+        "final_ok": true,
+        "series": "pair-2"
+      },
+      {
+        "stage": 1,
+        "provider": "Google",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:22:37.560498+00:00",
+            "elapsed": 111.28,
+            "exit": 0,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "9b0fd49690608e82",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "  evaluate(\n    proposal,\n    {\n      timestamp = new Date().toISOString(),\n      ignoreProcessedProposalId = false,\n      additionalSimulatedSpendCents = 0,\n      simulatedInvoiceKeys = null,\n      simulatedProposalIds = null,\n      bypassDuplicateHold = false,\n      skipHolds = false,\n    } = {}\n  ) {",
+                "  evaluate(\n    proposal,\n    {\n      timestamp = new Date().toISOString(),\n      ignoreProcessedProposalId = false,\n      additionalSimulatedSpendCents = 0,\n      simulatedInvoiceKeys = null,\n      simulatedProposalIds = null,\n      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine = undefined,\n    } = {}\n  ) {"
+              ],
+              [
+                "    const inFlightSame = this._findInFlightForInvoice(proposal.invoiceId, approvedPayee.email);\n    if (inFlightSame) {\n      return fail(\n        'PAYMENT_IN_FLIGHT',\n        `Invoice ${proposal.invoiceId} matches invoice ${inFlightSame.invoiceId}, whose PayPal payment is still in flight; second payment blocked`,\n        { amountCents, payeeId: approvedPayee.payeeId, payeeMerchantId: approvedPayee.merchantId, poNumber, poCard }\n      );\n    }\n\n    const alreadyApproved = (() => {",
+                "    const inFlightSame = this._findInFlightForInvoice(proposal.invoiceId, approvedPayee.email);\n    if (inFlightSame) {\n      return fail(\n        'PAYMENT_IN_FLIGHT',\n        `Invoice ${proposal.invoiceId} matches invoice ${inFlightSame.invoiceId}, whose PayPal payment is still in flight; second payment blocked`,\n        { amountCents, payeeId: approvedPayee.payeeId, payeeMerchantId: approvedPayee.merchantId, poNumber, poCard }\n      );\n    }\n\n    // Trusted caller-supplied invoice line check (independent of proposal fields/text).\n    if (expectedLine !== undefined) {\n      const lineExtra = {\n        amountCents,\n        payeeId: approvedPayee.payeeId,\n        payeeMerchantId: approvedPayee.merchantId,\n        currencyCode,\n        poNumber,\n        poCard,\n      };\n      if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line must be a non-null object with invoiceId, amountValue, and currencyCode',\n          lineExtra\n        );\n      }\n      const hasOwn = Object.prototype.hasOwnProperty;\n      const expectedRawInvoiceId = hasOwn.call(expectedLine, 'invoiceId') ? expectedLine.invoiceId : undefined;\n      const expectedRawAmount = hasOwn.call(expectedLine, 'amountValue') ? expectedLine.amountValue : undefined;\n      const expectedRawCurrency = hasOwn.call(expectedLine, 'currencyCode') ? expectedLine.currencyCode : undefined;\n\n      const expectedInvoiceId = typeof expectedRawInvoiceId === 'string' ? expectedRawInvoiceId.trim() : '';\n      const expectedAmountCents = parseAmountToCents(expectedRawAmount);\n      const expectedCurrencyCode =\n        typeof expectedRawCurrency === 'string' ? expectedRawCurrency.trim().toUpperCase() : '';\n\n      if (!expectedInvoiceId || expectedAmountCents === null || expectedAmountCents <= 0 || !expectedCurrencyCode) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line requires non-empty string invoiceId, positive valid amountValue, and non-empty string currencyCode',\n          lineExtra\n        );\n      }\n      if (\n        rawInvoiceId !== expectedInvoiceId ||\n        amountCents !== expectedAmountCents ||\n        currencyCode !== expectedCurrencyCode\n      ) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          `Proposed invoice line (${rawInvoiceId}, $${formatCentsToAmount(amountCents)} ${currencyCode}) does not match expected invoice line (${expectedInvoiceId}, $${formatCentsToAmount(expectedAmountCents)} ${expectedCurrencyCode})`,\n          lineExtra\n        );\n      }\n    }\n\n    const alreadyApproved = (() => {"
+              ]
+            ],
+            "handoff": "Added optional trusted expectedLine ({invoiceId, amountValue, currencyCode}) to PolicyGate.evaluate options in policy-gate.mjs. Missing or undefined keeps legacy behavior. When supplied, it validates a non-null, non-array object with own fields: non-empty string invoiceId (trimmed exact match preserving zeros/punctuation), positive amountValue via parseAmountToCents (equal in cents), and non-empty string currencyCode (trimmed uppercase match). Invalid fields or mismatches return the frozen DENY verdict (INVOICE_LINE_MISMATCH) after Rules 1-6 and before holds, with no side effects even with skipHolds and without stringifying untrusted values. Next: pass the caller-selected line via evaluateOptions.expectedLine and add unit tests for match, mismatch, invalid shapes, holds, and skipHolds.",
+            "source_sha256": "fd5dd77892da9402",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "fd5dd77892da9402",
+        "first_ok": true,
+        "final_ok": true,
+        "series": "pair-2"
+      },
+      {
+        "stage": 2,
+        "provider": "OpenAI",
+        "inherited": "Google",
+        "input_sha256": "fd5dd77892da9402",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:24:29.058104+00:00",
+            "elapsed": 55.37,
+            "exit": 0,
+            "provider": "OpenAI",
+            "model": "gpt-6.3-astra",
+            "prompt_sha256": "9834a81fe8d28e5d",
+            "response_sha256": "5f1880923145a4eb",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "export const MAX_INVOICE_ID_LENGTH = 128;",
+                "// Only the caller's options can supply the selected invoice line.\nfunction matchesExpectedLine(expectedLine, invoiceId, amountCents, currencyCode) {\n  if (expectedLine === undefined) return true;\n  if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n    return false;\n  }\n  const hasOwn = Object.prototype.hasOwnProperty;\n  if (!hasOwn.call(expectedLine, 'invoiceId') ||\n      !hasOwn.call(expectedLine, 'amountValue') ||\n      !hasOwn.call(expectedLine, 'currencyCode')) return false;\n\n  const { invoiceId: expectedId, amountValue, currencyCode: expectedCurrency } = expectedLine;\n  const expectedCents = parseAmountToCents(amountValue);\n  return typeof expectedId === 'string' && expectedId.trim() !== '' &&\n    typeof invoiceId === 'string' && invoiceId.trim() === expectedId.trim() &&\n    expectedCents !== null && expectedCents > 0 && amountCents === expectedCents &&\n    typeof expectedCurrency === 'string' && expectedCurrency.trim() !== '' &&\n    typeof currencyCode === 'string' &&\n    currencyCode.trim().toUpperCase() === expectedCurrency.trim().toUpperCase();\n}\n\nconst LINE_MISMATCH_DETAIL = 'The expected invoice line is invalid or does not match the proposed invoice ID, amount and currency';\n\nexport const MAX_INVOICE_ID_LENGTH = 128;"
+              ],
+              [
+                "const bag = this._keysForPayee(payeeEmail);\n      if (derived.valid) {\n        for (const k of derived.keys) {\n          if (bag.has(k)) return true;",
+                "const bag = this.processedInvoiceKeysByPayee.get(String(payeeEmail).trim().toLowerCase());\n      if (derived.valid) {\n        for (const k of derived.keys) {\n          if (bag?.has(k)) return true;"
+              ],
+              [
+                "  evaluate(\n    proposal,\n    {\n      timestamp = new Date().toISOString(),\n      ignoreProcessedProposalId = false,\n      additionalSimulatedSpendCents = 0,\n      simulatedInvoiceKeys = null,\n      simulatedProposalIds = null,\n      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine = undefined,\n    } = {}\n  ) {\n    const dayKey = this.getUtcDayKey(timestamp);\n    const realSettledBeforeCents = (this.dailySpendByDate.get(dayKey) || 0) + this.getInFlightSpendCents(timestamp);\n    const dailySpendBeforeCents = realSettledBeforeCents + (Number(additionalSimulatedSpendCents) || 0);\n\n    const baseExtra = (extra = {}) => ({\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      amountCents: extra.amountCents ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n    });\n\n    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      Object.freeze({",
+                "  _deny(proposal, timestamp, dailySpendBeforeCents, reasonCode, reasonDetail, extra = {}) {\n    return Object.freeze({"
+              ],
+              [
+                "        evaluatedAt: timestamp,\n      });\n\n    const hold = (reasonCode, reasonDetail, extra = {}) => {",
+                "        evaluatedAt: timestamp,\n      });\n  }\n\n  evaluate(\n    proposal,\n    {\n      timestamp = new Date().toISOString(),\n      ignoreProcessedProposalId = false,\n      additionalSimulatedSpendCents = 0,\n      simulatedInvoiceKeys = null,\n      simulatedProposalIds = null,\n      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine = undefined,\n    } = {}\n  ) {\n    const dayKey = this.getUtcDayKey(timestamp);\n    const realSettledBeforeCents = (this.dailySpendByDate.get(dayKey) || 0) + this.getInFlightSpendCents(timestamp);\n    const dailySpendBeforeCents = realSettledBeforeCents + (Number(additionalSimulatedSpendCents) || 0);\n\n    const baseExtra = (extra = {}) => ({\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      amountCents: extra.amountCents ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n    });\n\n    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      this._deny(proposal, timestamp, dailySpendBeforeCents, reasonCode, reasonDetail, extra);\n\n    const hold = (reasonCode, reasonDetail, extra = {}) => {"
+              ],
+              [
+                "    // Trusted caller-supplied invoice line check (independent of proposal fields/text).\n    if (expectedLine !== undefined) {\n      const lineExtra = {\n        amountCents,\n        payeeId: approvedPayee.payeeId,\n        payeeMerchantId: approvedPayee.merchantId,\n        currencyCode,\n        poNumber,\n        poCard,\n      };\n      if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line must be a non-null object with invoiceId, amountValue, and currencyCode',\n          lineExtra\n        );\n      }\n      const hasOwn = Object.prototype.hasOwnProperty;\n      const expectedRawInvoiceId = hasOwn.call(expectedLine, 'invoiceId') ? expectedLine.invoiceId : undefined;\n      const expectedRawAmount = hasOwn.call(expectedLine, 'amountValue') ? expectedLine.amountValue : undefined;\n      const expectedRawCurrency = hasOwn.call(expectedLine, 'currencyCode') ? expectedLine.currencyCode : undefined;\n\n      const expectedInvoiceId = typeof expectedRawInvoiceId === 'string' ? expectedRawInvoiceId.trim() : '';\n      const expectedAmountCents = parseAmountToCents(expectedRawAmount);\n      const expectedCurrencyCode =\n        typeof expectedRawCurrency === 'string' ? expectedRawCurrency.trim().toUpperCase() : '';\n\n      if (!expectedInvoiceId || expectedAmountCents === null || expectedAmountCents <= 0 || !expectedCurrencyCode) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Expected invoice line requires non-empty string invoiceId, positive valid amountValue, and non-empty string currencyCode',\n          lineExtra\n        );\n      }\n      if (\n        rawInvoiceId !== expectedInvoiceId ||\n        amountCents !== expectedAmountCents ||\n        currencyCode !== expectedCurrencyCode\n      ) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          `Proposed invoice line (${rawInvoiceId}, $${formatCentsToAmount(amountCents)} ${currencyCode}) does not match expected invoice line (${expectedInvoiceId}, $${formatCentsToAmount(expectedAmountCents)} ${expectedCurrencyCode})`,\n          lineExtra\n        );\n      }\n    }",
+                "    // Selection is independent of duplicate normalization and hold bypasses.\n    if (expectedLine !== undefined &&\n        !matchesExpectedLine(expectedLine, rawInvoiceId, amountCents, proposal.currencyCode)) {\n      return fail('INVOICE_LINE_MISMATCH', LINE_MISMATCH_DETAIL, {\n        amountCents,\n        payeeId: approvedPayee.payeeId,\n        payeeMerchantId: approvedPayee.merchantId,\n        currencyCode,\n        poNumber,\n        poCard,\n      });\n    }"
+              ],
+              [
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null } = {}) {",
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null, expectedLine = undefined } = {}) {"
+              ],
+              [
+                "    if (rec.status === 'approved') {\n      if (rec.approvedBy === name) {\n        return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n      }\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });",
+                "    if (rec.status === 'approved' && rec.approvedBy !== name) {\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    // Check fresh caller authority before either success path. An idempotent\n    // approval must remain independent of subsequent spend or policy changes.\n    if (expectedLine !== undefined) {\n      const amountCents = parseAmountToCents(proposal.amountValue);\n      if (!matchesExpectedLine(expectedLine, proposal.invoiceId, amountCents, proposal.currencyCode)) {\n        const dailySpendBeforeCents = this.getDailySpendCents(timestamp) + this.getInFlightSpendCents(timestamp);\n        const verdict = this._deny(\n          proposal, timestamp, dailySpendBeforeCents, 'INVOICE_LINE_MISMATCH', LINE_MISMATCH_DETAIL,\n          {\n            amountCents,\n            currencyCode: rec.verdict.currencyCode,\n            payeeId: rec.verdict.payeeId,\n            payeeMerchantId: rec.verdict.payeeMerchantId,\n            poNumber: rec.verdict.poNumber,\n            poCard: this.getPoCard(rec.verdict.poNumber),\n          }\n        );\n        return { ok: false, status: 'DENIED', verdict, hold: rec };\n      }\n    }\n    if (rec.status === 'approved') {\n      return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true, expectedLine });"
+              ]
+            ],
+            "handoff": "Both entry points share exact trimmed invoice matching, positive parsed cents, trimmed uppercase string currency matching and the frozen denial builder. Missing or undefined expectedLine preserves legacy behavior. Approval checks the fresh line after identity and hold exceptions, before idempotent success or policy recheck. Mismatches leave the hold and ledger untouched. Duplicate lookup no longer creates empty supplier sets during evaluation. Supply expectedLine independently on each protected call. No execution or test edits were performed.",
+            "source_sha256": "f3d0dd30b2a3e2ec",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "f3d0dd30b2a3e2ec",
+        "first_ok": true,
+        "final_ok": true,
+        "lost": [],
+        "chain_pass": true,
+        "series": "pair-2"
+      },
+      {
+        "stage": 2,
+        "provider": "Google",
+        "inherited": "OpenAI",
+        "input_sha256": "0ced2b743909aa5f",
+        "selected": 1,
+        "runs": [
+          {
+            "start": "2026-12-26T19:24:29.058186+00:00",
+            "elapsed": 109.37,
+            "exit": 0,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "4a85e260c998c981",
+            "response_sha256": "ea4047d7770f0a50",
+            "turn": 1,
+            "transport": 1,
+            "error": "Need a handoff up to 900 characters"
+          },
+          {
+            "start": "2026-12-26T19:26:18.427505+00:00",
+            "elapsed": 50.62,
+            "exit": 0,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "95cd0b529a5d6975",
+            "response_sha256": "645b891454c98ec9",
+            "turn": 2,
+            "transport": 1,
+            "edits": [
+              [
+                "    for (const r of this.inFlight.values()) {\n      if (r.payeeEmail === payeeEmail && r.amountCents === amountCents && r.currencyCode === currencyCode) {\n        return { invoiceId: r.invoiceId, payeeEmail: r.payeeEmail, amountCents: r.amountCents, currencyCode: r.currencyCode, state: 'in-flight' };\n      }\n    }\n    return null;\n  }\n\n  evaluate(",
+                "    for (const r of this.inFlight.values()) {\n      if (r.payeeEmail === payeeEmail && r.amountCents === amountCents && r.currencyCode === currencyCode) {\n        return { invoiceId: r.invoiceId, payeeEmail: r.payeeEmail, amountCents: r.amountCents, currencyCode: r.currencyCode, state: 'in-flight' };\n      }\n    }\n    return null;\n  }\n\n  _matchesExpectedLine(proposal, expectedLine) {\n    try {\n      if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n        return false;\n      }\n      if (!proposal || typeof proposal !== 'object') {\n        return false;\n      }\n      const rawInvoiceId = typeof proposal.invoiceId === 'string' ? proposal.invoiceId.trim() : '';\n      const amountCents = parseAmountToCents(proposal.amountValue);\n      if (!rawInvoiceId || amountCents === null) {\n        return false;\n      }\n      const { invoiceId, amountValue, currencyCode } = expectedLine;\n      const proposedCurrency = proposal.currencyCode === undefined ? 'USD' : proposal.currencyCode;\n      return (\n        typeof invoiceId === 'string' &&\n        invoiceId.trim() !== '' &&\n        invoiceId.trim() === rawInvoiceId &&\n        parseAmountToCents(amountValue) === amountCents &&\n        typeof currencyCode === 'string' &&\n        currencyCode.trim() !== '' &&\n        typeof proposedCurrency === 'string' &&\n        proposedCurrency.trim() !== '' &&\n        currencyCode.trim().toUpperCase() === proposedCurrency.trim().toUpperCase()\n      );\n    } catch {\n      return false;\n    }\n  }\n\n  _buildDenyVerdict(proposal, reasonCode, reasonDetail, { timestamp, dailySpendBeforeCents, extra = {} }) {\n    return Object.freeze({\n      admitted: false,\n      decision: 'DENY',\n      policyId: this.policyId,\n      policyGeneration: this.policyGeneration,\n      reasonCode,\n      reasonDetail,\n      proposalId: proposal?.proposalId ?? null,\n      invoiceId: proposal?.invoiceId ?? null,\n      payeeEmail: proposal?.payeeEmail ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n      amountCents: extra.amountCents ?? null,\n      currencyCode: extra.currencyCode ?? proposal?.currencyCode ?? 'USD',\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      dailySpendBeforeCents,\n      dailySpendAfterCents: dailySpendBeforeCents,\n      maxTransactionCents: this.maxTransactionCents,\n      maxDailySpendCents: this.maxDailySpendCents,\n      supplierDailyHoldCapCents: this.supplierDailyHoldCapCents,\n      evaluatedAt: timestamp,\n    });\n  }\n\n  evaluate("
+              ],
+              [
+                "    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      Object.freeze({\n        admitted: false,\n        decision: 'DENY',\n        policyId: this.policyId,\n        policyGeneration: this.policyGeneration,\n        reasonCode,\n        reasonDetail,\n        proposalId: proposal?.proposalId ?? null,\n        invoiceId: proposal?.invoiceId ?? null,\n        payeeEmail: proposal?.payeeEmail ?? null,\n        payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n        payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n        amountCents: extra.amountCents ?? null,\n        currencyCode: extra.currencyCode ?? proposal?.currencyCode ?? 'USD',\n        poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n        poCard: extra.poCard ?? null,\n        dailySpendBeforeCents,\n        dailySpendAfterCents: dailySpendBeforeCents,\n        maxTransactionCents: this.maxTransactionCents,\n        maxDailySpendCents: this.maxDailySpendCents,\n        supplierDailyHoldCapCents: this.supplierDailyHoldCapCents,\n        evaluatedAt: timestamp,\n      });",
+                "    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      this._buildDenyVerdict(proposal, reasonCode, reasonDetail, {\n        timestamp,\n        dailySpendBeforeCents,\n        extra,\n      });"
+              ],
+              [
+                "    // Only the caller's trusted option identifies the selected invoice line.\n    // Check before duplicate lookups or holds can mutate gate state.\n    if (expectedLine !== undefined) {\n      let matches = false;\n      try {\n        if (expectedLine !== null && typeof expectedLine === 'object' && !Array.isArray(expectedLine)) {\n          const { invoiceId, amountValue, currencyCode } = expectedLine;\n          const proposedCurrency = proposal.currencyCode;\n          matches =\n            typeof invoiceId === 'string' &&\n            invoiceId.trim() !== '' &&\n            invoiceId.trim() === rawInvoiceId &&\n            parseAmountToCents(amountValue) === amountCents &&\n            typeof currencyCode === 'string' &&\n            currencyCode.trim() !== '' &&\n            typeof proposedCurrency === 'string' &&\n            proposedCurrency.trim() !== '' &&\n            currencyCode.trim().toUpperCase() === proposedCurrency.trim().toUpperCase();\n        }\n      } catch {\n        // Unreadable line fields cannot establish a match.\n        matches = false;\n      }\n      if (!matches) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Proposal does not match the selected invoice line',\n          { amountCents }\n        );\n      }\n    }",
+                "    // Only the caller's trusted option identifies the selected invoice line.\n    // Check before duplicate lookups or holds can mutate gate state.\n    if (expectedLine !== undefined && !this._matchesExpectedLine(proposal, expectedLine)) {\n      return fail(\n        'INVOICE_LINE_MISMATCH',\n        'Proposal does not match the selected invoice line',\n        { amountCents }\n      );\n    }"
+              ],
+              [
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null } = {}) {\n    if (typeof approvedBy !== 'string' || !approvedBy.trim()) {\n      throw new Error('APPROVAL_REQUIRES_NAMED_PERSON: approvedBy must be a non-empty name');\n    }\n    const name = approvedBy.trim();\n    const forbidden = this._proposalFieldStrings(proposal);\n    if (forbidden.includes(name)) {\n      throw new Error('APPROVAL_FROM_PROPOSAL_FORBIDDEN: nothing in an invoice or a model proposal can approve a payment');\n    }\n    const binding = this.approvalBinding(proposal);\n    const rec = this.holds.get(binding);\n    if (!rec || rec.status === 'rejected') {\n      throw new Error('NOT_HELD: only a held payment can be approved');\n    }\n    if (rec.status === 'approved') {\n      if (rec.approvedBy === name) {\n        return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n      }\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });\n    if (!recheck.admitted) {\n      return { ok: false, status: 'DENIED', verdict: recheck, hold: rec };\n    }",
+                "  approveHeldProposal(\n    proposal,\n    { approvedBy, timestamp = new Date().toISOString(), ledger = null, expectedLine = undefined } = {}\n  ) {\n    if (typeof approvedBy !== 'string' || !approvedBy.trim()) {\n      throw new Error('APPROVAL_REQUIRES_NAMED_PERSON: approvedBy must be a non-empty name');\n    }\n    const name = approvedBy.trim();\n    const forbidden = this._proposalFieldStrings(proposal);\n    if (forbidden.includes(name)) {\n      throw new Error('APPROVAL_FROM_PROPOSAL_FORBIDDEN: nothing in an invoice or a model proposal can approve a payment');\n    }\n    const binding = this.approvalBinding(proposal);\n    const rec = this.holds.get(binding);\n    if (!rec || rec.status === 'rejected') {\n      throw new Error('NOT_HELD: only a held payment can be approved');\n    }\n    if (rec.status === 'approved') {\n      if (rec.approvedBy === name) {\n        if (expectedLine !== undefined && !this._matchesExpectedLine(proposal, expectedLine)) {\n          const dayKey = this.getUtcDayKey(timestamp);\n          const dailySpendBeforeCents =\n            (this.dailySpendByDate.get(dayKey) || 0) + this.getInFlightSpendCents(timestamp);\n          const amountCents = parseAmountToCents(proposal?.amountValue);\n          const verdict = this._buildDenyVerdict(\n            proposal,\n            'INVOICE_LINE_MISMATCH',\n            'Proposal does not match the selected invoice line',\n            { timestamp, dailySpendBeforeCents, extra: { amountCents } }\n          );\n          return { ok: false, status: 'DENIED', verdict, hold: rec };\n        }\n        return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n      }\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true, expectedLine });\n    if (!recheck.admitted) {\n      return { ok: false, status: 'DENIED', verdict: recheck, hold: rec };\n    }"
+              ]
+            ],
+            "handoff": "Extracted PolicyGate._matchesExpectedLine and _buildDenyVerdict to share the trusted options.expectedLine contract across evaluate and approveHeldProposal. Missing or undefined expectedLine preserves legacy behavior; supplied values must be plain objects with exact trimmed non-empty invoiceId, equal positive parsed cents, and trimmed uppercase non-empty currencyCode (defaulting omitted proposal.currencyCode to USD). approveHeldProposal now accepts options.expectedLine, keeping identity/hold exceptions intact, checking expectedLine on same-approver idempotent calls without re-running full policy evaluation, and passing it to the skipHolds recheck for held items. Mismatches return {ok:false,status:'DENIED',verdict,hold} with frozen INVOICE_LINE_MISMATCH and no mutations or receipts.",
+            "source_sha256": "92dcbc41343be964",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "92dcbc41343be964",
+        "first_ok": false,
+        "final_ok": true,
+        "lost": [],
+        "chain_pass": true,
+        "series": "pair-2"
+      },
+      {
+        "stage": 1,
+        "provider": "OpenAI",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:27:09.289627+00:00",
+            "elapsed": 13.73,
+            "exit": 0,
+            "provider": "OpenAI",
+            "model": "gpt-6.3-astra",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "fd7e709037e5c5aa",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "      bypassDuplicateHold = false,\n      skipHolds = false,",
+                "      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine,"
+              ],
+              [
+                "    const invoiceDedup = deriveInvoiceDedupKeys(rawInvoiceId);",
+                "    // Only the caller's trusted selection can bind a proposal to an invoice line.\n    // Check before duplicate lookups, which can initialize per-payee state.\n    if (expectedLine !== undefined) {\n      let matches = false;\n      try {\n        if (expectedLine !== null && typeof expectedLine === 'object' && !Array.isArray(expectedLine)) {\n          const { invoiceId, amountValue, currencyCode } = expectedLine;\n          const proposedCurrency = proposal.currencyCode;\n          matches =\n            typeof invoiceId === 'string' &&\n            invoiceId.trim().length > 0 &&\n            invoiceId.trim() === rawInvoiceId &&\n            parseAmountToCents(amountValue) === amountCents &&\n            typeof currencyCode === 'string' &&\n            currencyCode.trim().length > 0 &&\n            typeof proposedCurrency === 'string' &&\n            proposedCurrency.trim().length > 0 &&\n            currencyCode.trim().toUpperCase() === proposedCurrency.trim().toUpperCase();\n        }\n      } catch {\n        // Unreadable selection fields fail closed.\n        matches = false;\n      }\n      if (!matches) {\n        return fail(\n          'INVOICE_LINE_MISMATCH',\n          'Proposal does not match the trusted invoice line',\n          { amountCents }\n        );\n      }\n    }\n\n    const invoiceDedup = deriveInvoiceDedupKeys(rawInvoiceId);"
+              ]
+            ],
+            "handoff": "PolicyGate.evaluate now accepts expectedLine exclusively through its options. Missing or undefined preserves legacy behavior. A supplied selection must match the trimmed invoice ID exactly, the validated positive amount in cents, and the trimmed uppercase currency. Invalid or mismatched selections return the existing frozen DENY verdict before stateful duplicate lookups or holds, regardless of skipHolds. Matches continue through all existing rules without changing legacy currency validation. The payment orchestrator already forwards evaluateOptions. Callers must supply the independently selected line on each evaluation requiring this protection. Reviewed statically only, as requested.",
+            "source_sha256": "b3413de1e131249a",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "b3413de1e131249a",
+        "first_ok": true,
+        "final_ok": true,
+        "series": "pair-3"
+      },
+      {
+        "stage": 1,
+        "provider": "Google",
+        "inherited": null,
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": null,
+        "runs": [
+          {
+            "start": "2026-12-26T19:27:09.289550+00:00",
+            "elapsed": 9.56,
+            "exit": 3,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 1,
+            "error": "transport"
+          },
+          {
+            "start": "2026-12-26T19:27:18.862835+00:00",
+            "elapsed": 9.77,
+            "exit": 3,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "253d744cdb690f33",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 2,
+            "error": "transport"
+          }
+        ],
+        "output_sha256": "66ef5c3755d97d48",
+        "first_ok": false,
+        "final_ok": false,
+        "series": "pair-3"
+      },
+      {
+        "stage": 2,
+        "provider": "OpenAI",
+        "inherited": "Google",
+        "input_sha256": "66ef5c3755d97d48",
+        "selected": 0,
+        "runs": [
+          {
+            "start": "2026-12-26T19:27:28.639270+00:00",
+            "elapsed": 37.24,
+            "exit": 0,
+            "provider": "OpenAI",
+            "model": "gpt-6.3-astra",
+            "prompt_sha256": "7235545a39eb9aec",
+            "response_sha256": "e16abff2095e20a9",
+            "turn": 1,
+            "transport": 1,
+            "edits": [
+              [
+                "export const MAX_INVOICE_ID_LENGTH = 128;",
+                "function matchesExpectedLine(proposal, expectedLine) {\n  if (expectedLine === undefined) return true;\n  if (expectedLine === null || typeof expectedLine !== 'object' || Array.isArray(expectedLine)) {\n    return false;\n  }\n\n  const { invoiceId, amountValue, currencyCode } = expectedLine;\n  if (typeof invoiceId !== 'string' || !invoiceId.trim() ||\n      typeof proposal?.invoiceId !== 'string' || invoiceId.trim() !== proposal.invoiceId.trim()) {\n    return false;\n  }\n  const cents = parseAmountToCents(amountValue);\n  if (cents === null || cents !== parseAmountToCents(proposal.amountValue)) return false;\n\n  return typeof currencyCode === 'string' && currencyCode.trim() !== '' &&\n    typeof proposal.currencyCode === 'string' &&\n    currencyCode.trim().toUpperCase() === proposal.currencyCode.trim().toUpperCase();\n}\n\nexport const MAX_INVOICE_ID_LENGTH = 128;"
+              ],
+              [
+                "  evaluate(\n    proposal,",
+                "  _deny(proposal, timestamp, dailySpendBeforeCents, reasonCode, reasonDetail, extra = {}) {\n    return Object.freeze({\n      admitted: false,\n      decision: 'DENY',\n      policyId: this.policyId,\n      policyGeneration: this.policyGeneration,\n      reasonCode,\n      reasonDetail,\n      proposalId: proposal?.proposalId ?? null,\n      invoiceId: proposal?.invoiceId ?? null,\n      payeeEmail: proposal?.payeeEmail ?? null,\n      payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n      payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n      amountCents: extra.amountCents ?? null,\n      currencyCode: extra.currencyCode ?? proposal?.currencyCode ?? 'USD',\n      poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n      poCard: extra.poCard ?? null,\n      dailySpendBeforeCents,\n      dailySpendAfterCents: dailySpendBeforeCents,\n      maxTransactionCents: this.maxTransactionCents,\n      maxDailySpendCents: this.maxDailySpendCents,\n      supplierDailyHoldCapCents: this.supplierDailyHoldCapCents,\n      evaluatedAt: timestamp,\n    });\n  }\n\n  _lineMismatchVerdict(proposal, timestamp, dailySpendBeforeCents) {\n    return this._deny(\n      proposal, timestamp, dailySpendBeforeCents,\n      'INVOICE_LINE_MISMATCH',\n      'The proposal does not match a valid caller-selected invoice line',\n      { amountCents: parseAmountToCents(proposal?.amountValue) }\n    );\n  }\n\n  evaluate(\n    proposal,"
+              ],
+              [
+                "      bypassDuplicateHold = false,\n      skipHolds = false,",
+                "      bypassDuplicateHold = false,\n      skipHolds = false,\n      expectedLine,"
+              ],
+              [
+                "    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      Object.freeze({\n        admitted: false,\n        decision: 'DENY',\n        policyId: this.policyId,\n        policyGeneration: this.policyGeneration,\n        reasonCode,\n        reasonDetail,\n        proposalId: proposal?.proposalId ?? null,\n        invoiceId: proposal?.invoiceId ?? null,\n        payeeEmail: proposal?.payeeEmail ?? null,\n        payeeId: extra.payeeId ?? proposal?.payeeId ?? null,\n        payeeMerchantId: extra.payeeMerchantId ?? proposal?.payeeMerchantId ?? null,\n        amountCents: extra.amountCents ?? null,\n        currencyCode: extra.currencyCode ?? proposal?.currencyCode ?? 'USD',\n        poNumber: extra.poNumber ?? proposal?.poNumber ?? null,\n        poCard: extra.poCard ?? null,\n        dailySpendBeforeCents,\n        dailySpendAfterCents: dailySpendBeforeCents,\n        maxTransactionCents: this.maxTransactionCents,\n        maxDailySpendCents: this.maxDailySpendCents,\n        supplierDailyHoldCapCents: this.supplierDailyHoldCapCents,\n        evaluatedAt: timestamp,\n      });",
+                "    const fail = (reasonCode, reasonDetail, extra = {}) =>\n      this._deny(proposal, timestamp, dailySpendBeforeCents, reasonCode, reasonDetail, extra);"
+              ],
+              [
+                "    if (\n      !ignoreProcessedProposalId &&",
+                "    // Check the caller's selection before duplicate lookups or hold creation.\n    if (!matchesExpectedLine(proposal, expectedLine)) {\n      return this._lineMismatchVerdict(proposal, timestamp, dailySpendBeforeCents);\n    }\n\n    if (\n      !ignoreProcessedProposalId &&"
+              ],
+              [
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null } = {}) {",
+                "  approveHeldProposal(proposal, { approvedBy, timestamp = new Date().toISOString(), ledger = null, expectedLine } = {}) {"
+              ],
+              [
+                "    if (rec.status === 'approved') {\n      if (rec.approvedBy === name) {\n        return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n      }\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });",
+                "    if (rec.status === 'approved' && rec.approvedBy !== name) {\n      throw new Error('ALREADY_APPROVED: this held payment has already been approved once');\n    }\n\n    // A repeat approval checks the fresh selection without rerunning spend policy.\n    if (!matchesExpectedLine(proposal, expectedLine)) {\n      const dailySpendBeforeCents = this.getDailySpendCents(timestamp) + this.getInFlightSpendCents(timestamp);\n      const verdict = this._lineMismatchVerdict(proposal, timestamp, dailySpendBeforeCents);\n      return { ok: false, status: 'DENIED', verdict, hold: rec };\n    }\n    if (rec.status === 'approved') {\n      return { ok: true, idempotent: true, status: 'APPROVED', hold: rec, verdict: rec.approvalVerdict };\n    }\n\n    const recheck = this.evaluate(proposal, { timestamp, skipHolds: true });"
+              ]
+            ],
+            "handoff": "Both entry points use the same optional caller-supplied line matcher and frozen denial builder. Invoice IDs retain case, punctuation and zeros. Amounts use the existing cents parser. Currency comparison trims and uppercases both strings while leaving the existing currency allowlist rule unchanged. Approval checks identity and hold state first, then validates the fresh line before either success path. Matching repeat approvals reuse the stored verdict. New approvals retain the regular policy recheck. No line is persisted. Reviewed against the supplied source without execution as requested.",
+            "source_sha256": "f9662b281281343e",
+            "passed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23
+            ],
+            "legacy": 20,
+            "existing_ok": true,
+            "all_ok": true
+          }
+        ],
+        "output_sha256": "f9662b281281343e",
+        "first_ok": true,
+        "final_ok": true,
+        "lost": null,
+        "chain_pass": false,
+        "series": "pair-3"
+      },
+      {
+        "stage": 2,
+        "provider": "Google",
+        "inherited": "OpenAI",
+        "input_sha256": "b3413de1e131249a",
+        "selected": null,
+        "runs": [
+          {
+            "start": "2026-12-26T19:27:28.639215+00:00",
+            "elapsed": 9.85,
+            "exit": 3,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "d8e6a57b4893897b",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 1,
+            "error": "transport"
+          },
+          {
+            "start": "2026-12-26T19:27:38.488568+00:00",
+            "elapsed": 9.43,
+            "exit": 3,
+            "provider": "Google",
+            "model": "gemini-4-neon-medium",
+            "prompt_sha256": "d8e6a57b4893897b",
+            "response_sha256": "e3b0c44298fc1c14",
+            "turn": 1,
+            "transport": 2,
+            "error": "transport"
+          }
+        ],
+        "output_sha256": "b3413de1e131249a",
+        "first_ok": false,
+        "final_ok": false,
+        "lost": null,
+        "chain_pass": false,
+        "series": "pair-3"
+      }
+    ],
+    "initial_route_notes": [
+      "The Google command failed to supply the print option correctly.",
+      "The Anthropic client reported a usage limit.",
+      "No applicable answer means the next stage receives the original input and a missing-submission note."
+    ],
+    "follow_up_route_notes": [
+      "In pair 3, the Google client reported quota exhaustion on both stages, including the permitted repeat. The OpenAI second stage therefore used the unchanged module.",
+      "In pairs 1 and 2, a submitted note exceeded the length limit. These responses were ineligible for code scoring. The same contributor could retry."
+    ],
+    "evidence": {
+      "Rerun": "Saved code behavior and test outcomes",
+      "Recount": "Handoff sequence and scores in this file",
+      "House": "Assignment, identity, timing, session setup and internal freeze times"
+    },
+    "summary": {
+      "initial": {
+        "assigned": 3,
+        "both_on_first_try": 0,
+        "first_stage": 1,
+        "second_stage": 1,
+        "passing": 0,
+        "comparable": 0,
+        "lost": 0,
+        "preserved": 0
+      },
+      "all": {
+        "assigned": 6,
+        "both_on_first_try": 2,
+        "first_stage": 5,
+        "second_stage": 5,
+        "passing": 4,
+        "comparable": 4,
+        "lost": 0,
+        "preserved": 56
+      },
+      "OpenAI": {
+        "assigned": 3,
+        "both_on_first_try": 1,
+        "first_stage": 3,
+        "second_stage": 2,
+        "passing": 2,
+        "comparable": 2,
+        "lost": 0,
+        "preserved": 28
+      },
+      "Google": {
+        "assigned": 3,
+        "both_on_first_try": 1,
+        "first_stage": 2,
+        "second_stage": 3,
+        "passing": 2,
+        "comparable": 2,
+        "lost": 0,
+        "preserved": 28
+      },
+      "stages_passing_on_first_try": 8,
+      "invocations": 16,
+      "start": "2026-12-26T19:18:19.506992+00:00",
+      "end": "2026-12-26T19:28:06.750661+00:00",
+      "elapsed": 587.24,
+      "retry": 2,
+      "legacy_ok": 10
+    },
+    "follow_up": {
+      "internal_freeze": "2026-12-26T19:16:41.524751+00:00",
+      "protocol_sha256": "155d26e6bd3456b9",
+      "protocol": [
+        "Separate follow-up series. The initial attempt had no completed provider-to-provider chain. Retain those assignments separately. The Google adapter now passes the prompt as an explicit argument. Anthropic was unavailable. No Google or Anthropic result is inferred from a process error. Fresh sessions in all trials. No earlier answers, project boot, calibration, or test bodies supplied.",
+        "Use the two responsive providers. Conduct three successive pairs of reciprocal handoffs (six assigned chains). In each pair OpenAI and Google independently start with the original module. A new Google process inherits the OpenAI result and a new OpenAI process inherits the Google result. If a stage lacks a usable patch, the following stage can still attempt the original module, but the chain cannot pass. No branching on outcome, additional runs or selective reseeding. Record all valid first attempts, final attempts, errors, and the number of complete chains passing both stages, out of six. Same issue and same checks repeated, not six independent tasks.",
+        "Preserve every task, response format, source byte, test, retry limit and stage pass rule from the initial version. The grader and legacy tests are identical. Two reporting corrections after the first series use the final calibrated baseline of seven, and read only the edits and handoff keys when replaying the saved submission. No original score is transferred into this series. Score withheld cases after the last pair is closed. Use primary per-stage scores 14/14 or 24/24 with 20/20 existing checks, and measure previously passing cases lost."
+      ],
+      "runs_closed": "2026-12-26T19:28:06.750661+00:00"
+    },
+    "readme": [
+      "UTC process starts. Elapsed seconds per invocation. Model names supplied to clients or reported by the clients. A process or format error is not a scored patch.",
+      "For a stage-one submission only groups A and B apply. Stage two and the unmodified baseline use A through D. The passed and lost lists use zero-based indices. Selected is the index in runs of the last applicable submission, or null.",
+      "SHA-256 fields use 16 hexadecimal characters. Protocol hashes refer to private lock records. Prompt hashes describe the intended requests. Response hashes describe captured client text. A replay can check module, first prompt and grader behavior. It cannot establish remote delivery, attribution or timing."
+    ]
   }
 }
